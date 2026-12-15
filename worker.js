@@ -24,14 +24,21 @@ const HOST = 0;
 const HOST_GRACE_MS = 30000;    // how long guests wait for a dropped host to come back
 const CODE_RE = /^[A-Z0-9]{5}$/;
 
+// Browsers send an Origin header on cross-site requests; refuse ones from other sites.
+// "null" (sandboxed frames, file://) isn't a URL, so it's refused instead of throwing.
+function foreignOrigin(request, url) {
+  const origin = request.headers.get("Origin");
+  if (!origin) return false;
+  try { return new URL(origin).host !== url.host; } catch { return true; }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const room = url.pathname.match(/^\/api\/room\/([a-z0-9]{1,16})\/([A-Z0-9]{5})$/);
     if (room) {
       if (request.headers.get("Upgrade") !== "websocket") return new Response("Expected WebSocket", { status: 426 });
-      const origin = request.headers.get("Origin");
-      if (origin && new URL(origin).host !== url.host) return new Response("Forbidden", { status: 403 });
+      if (foreignOrigin(request, url)) return new Response("Forbidden", { status: 403 });
       return stub(env, room[2]).fetch(request);
     }
     const look = url.pathname.match(/^\/api\/lookup\/([A-Za-z0-9]{5})$/);
@@ -53,11 +60,28 @@ export default {
       const board = env.BOARD.get(env.BOARD.idFromName("board"));
       if (request.method === "GET") return board.fetch(new Request("https://board/sugg?sort=" + (url.searchParams.get("sort") === "new" ? "new" : "top") + "&ip=" + encodeURIComponent(ip)));
       if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
-      const origin = request.headers.get("Origin");
-      if (origin && new URL(origin).host !== url.host) return new Response("Forbidden", { status: 403 });
+      if (foreignOrigin(request, url)) return new Response("Forbidden", { status: 403 });
       const body = await request.text();
       if (body.length > 2000) return json({ error: "too-long" }, 413);
       return board.fetch(new Request("https://board/" + (url.pathname.endsWith("vote") ? "vote" : "suggest") + "?ip=" + encodeURIComponent(ip), { method: "POST", body }));
+    }
+    if (url.pathname === "/api/ranked" && request.method === "GET") {
+      const name = (url.searchParams.get("name") || "").slice(0, 16);
+      return env.BOARD.get(env.BOARD.idFromName("board")).fetch(new Request("https://board/ranked?name=" + encodeURIComponent(name)));
+    }
+    // Clans. Reading is open; changes need your friend code + key (checked with Presence).
+    if (url.pathname === "/api/clans" && request.method === "GET") {
+      const q = new URLSearchParams({ tag: url.searchParams.get("tag") || "", fid: url.searchParams.get("fid") || "" });
+      return env.BOARD.get(env.BOARD.idFromName("board")).fetch(new Request("https://board/clan/get?" + q));
+    }
+    if (url.pathname === "/api/clans" && request.method === "POST") {
+      if (foreignOrigin(request, url)) return new Response("Forbidden", { status: 403 });
+      const raw = await request.text();
+      if (raw.length > 1000) return json({ error: "too-long" }, 413);
+      let b;
+      try { b = JSON.parse(raw); } catch { return json({ error: "bad-json" }, 400); }
+      if (!(await verifyFriend(env, b.fid, b.key))) return json({ error: "Couldn't confirm who you are. Reload the page and try again." }, 403);
+      return env.BOARD.get(env.BOARD.idFromName("board")).fetch(new Request("https://board/clan/" + String(b.action || "").replace(/[^a-z]/g, ""), { method: "POST", body: raw }));
     }
     if (url.pathname === "/api/announce" && request.method === "GET") {
       return env.BOARD.get(env.BOARD.idFromName("board")).fetch(new Request("https://board/announce"));
@@ -66,8 +90,7 @@ export default {
     const adm = url.pathname.match(/^\/api\/admin\/([a-z-]{2,20})$/);
     if (adm) {
       if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
-      const origin = request.headers.get("Origin");
-      if (origin && new URL(origin).host !== url.host) return new Response("Forbidden", { status: 403 });
+      if (foreignOrigin(request, url)) return new Response("Forbidden", { status: 403 });
       const body = await request.text();
       if (body.length > 4000) return json({ error: "too-long" }, 413);
       const ip = request.headers.get("CF-Connecting-IP") || "local";
@@ -77,8 +100,7 @@ export default {
     }
     if (url.pathname === "/api/presence") {
       if (request.headers.get("Upgrade") !== "websocket") return new Response("Expected WebSocket", { status: 426 });
-      const origin = request.headers.get("Origin");
-      if (origin && new URL(origin).host !== url.host) return new Response("Forbidden", { status: 403 });
+      if (foreignOrigin(request, url)) return new Response("Forbidden", { status: 403 });
       return env.PRESENCE.get(env.PRESENCE.idFromName("presence")).fetch(request);
     }
     if (url.pathname.startsWith("/api/")) return new Response("Not found", { status: 404 });
@@ -86,6 +108,12 @@ export default {
   },
 };
 
+// True if this friend code's secret key matches (first use of a code registers its key).
+const verifyFriend = async (env, fid, key) => {
+  const q = new URLSearchParams({ id: String(fid || ""), key: String(key || "") });
+  const r = await env.PRESENCE.get(env.PRESENCE.idFromName("presence")).fetch(new Request("https://presence/verify?" + q));
+  return !!(await r.json()).ok;
+};
 const stub = (env, code) => env.ROOMS.get(env.ROOMS.idFromName(`room:${code}`));
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
@@ -259,7 +287,9 @@ export class GameRoom extends DurableObject {
     ws.serializeAttachment({ ...me, lastRec: now });
     const name = cleanName(rec.name);
     if (!name || /^player\d*$/i.test(name) || rude(name)) return;
-    const fid = typeof rec.fid === "string" && /^[A-Z0-9]{6}$/.test(rec.fid) ? rec.fid : "";
+    // Clan points need proof of the friend code, or anyone could pump any clan.
+    let fid = typeof rec.fid === "string" && /^[A-Z0-9]{6}$/.test(rec.fid) ? rec.fid : "";
+    if (fid && (r !== "win" || !(await verifyFriend(this.env, fid, rec.key)))) fid = "";
     const board = this.env.BOARD.get(this.env.BOARD.idFromName("board"));
     await board.fetch(new Request("https://board/add", { method: "POST", body: JSON.stringify({ game, name, r, fid }) }));
     // Ranked (1v1 games): when both players have reported opposite results, update ratings.
@@ -298,6 +328,14 @@ const clampInt = (v, lo, hi) => Math.max(lo, Math.min(hi, v | 0));
 const dirCall = (env, body) =>
   env.DIRECTORY.get(env.DIRECTORY.idFromName("dir")).fetch(new Request("https://dir/set", { method: "POST", body: JSON.stringify(body) }));
 
+// Constant-time compare of two hex digests.
+const sameHex = (a, b) => {
+  if (a.length !== b.length) return false;
+  let d = 0;
+  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
+};
+
 // Names that never go on the public leaderboard or rooms list.
 const RUDE = ["fuck", "shit", "bitch", "cunt", "dick", "cock", "pussy", "nigg", "fag", "slut", "whore", "rape", "nazi", "retard", "penis", "vagina", "porn", "sex", "kys"];
 const rude = (name) => {
@@ -330,9 +368,6 @@ export class Directory extends DurableObject {
   }
 }
 
-// Weeks start on Monday (UTC).
-const weekOf = (t) => Math.floor((t / 864e5 + 3) / 7);
-
 // ---------- Leaderboard ----------
 export class Leaderboard extends DurableObject {
   constructor(ctx, env) {
@@ -351,9 +386,8 @@ export class Leaderboard extends DurableObject {
     // Owner settings (admin password hash, announcement) and words the owner has banned.
     this.sql.exec(`CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT NOT NULL)`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS bans (word TEXT PRIMARY KEY)`);
-    // Casino: each player's latest play-coin balance this week (for "Richest this week").
+    // Casino (now its own Worker): old weekly balances, kept so admin deletes/bans still clear them.
     this.sql.exec(`CREATE TABLE IF NOT EXISTS casino (week INTEGER NOT NULL, key TEXT NOT NULL, name TEXT NOT NULL, coins INTEGER NOT NULL, updated INTEGER NOT NULL, PRIMARY KEY (week, key))`);
-    this.lastCasino = new Map();
     // Ranked: one Elo rating per player name across all 1v1 games.
     this.sql.exec(`CREATE TABLE IF NOT EXISTS ranked (key TEXT PRIMARY KEY, name TEXT NOT NULL, rating REAL NOT NULL DEFAULT 1000, w INTEGER NOT NULL DEFAULT 0, l INTEGER NOT NULL DEFAULT 0, d INTEGER NOT NULL DEFAULT 0, updated INTEGER NOT NULL)`);
     // Clans: a tag like [SAM], up to 30 members; members' wins add up to the clan's points.
@@ -375,8 +409,6 @@ export class Leaderboard extends DurableObject {
     return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
   }
 
-  // The admin password is ADMIN_KEY (a Worker secret) if set; otherwise the first person to open
-  // admin.html picks one, and it's stored here (hashed).
   async clan(url, request) {
     const action = url.pathname.split("/")[2];
     const memberOf = (fid) => this.sql.exec(`SELECT tag FROM clan_members WHERE fid = ?`, fid).toArray()[0]?.tag || null;
@@ -445,6 +477,8 @@ export class Leaderboard extends DurableObject {
     return json({ error: "not-found" }, 404);
   }
 
+  // The admin password is ADMIN_KEY (a Worker secret) if set; otherwise the first person to open
+  // admin.html picks one, and it's stored here (hashed).
   async admin(url, request) {
     const action = url.pathname.split("/")[2];
     const ip = url.searchParams.get("ip") || "local", now = Date.now();
@@ -463,8 +497,13 @@ export class Leaderboard extends DurableObject {
       this.kvSet("admin", await this.hash(given));
       return json({ ok: true });
     }
-    const ok = envKey ? given === envKey : !!stored && (await this.hash(given)) === stored;
-    if (!ok) { f.n++; this.fails.set(ip, f); return json({ error: "Wrong password." }, 401); }
+    const givenHash = await this.hash(given);
+    const ok = envKey ? sameHex(givenHash, await this.hash(envKey)) : !!stored && sameHex(givenHash, stored);
+    if (!ok) {
+      f.n++; this.fails.set(ip, f);
+      if (this.fails.size > 5000) this.fails.delete(this.fails.keys().next().value);
+      return json({ error: "Wrong password." }, 401);
+    }
     this.fails.delete(ip);
     switch (action) {
       case "login": return json({ ok: true });
@@ -604,24 +643,6 @@ export class Leaderboard extends DurableObject {
       return json({ rows });
     }
     if (url.pathname.startsWith("/clan/")) return this.clan(url, request);
-    if (url.pathname === "/casino-top") {
-      const rows = this.sql.exec(`SELECT name, coins FROM casino WHERE week = ? ORDER BY coins DESC LIMIT 25`, weekOf(Date.now())).toArray();
-      return json({ rows });
-    }
-    if (url.pathname === "/casino-set" && request.method === "POST") {
-      const who = await this.who(url.searchParams.get("ip") || "local"), now = Date.now();
-      if (now - (this.lastCasino.get(who) || 0) < 20000) return json({ error: "slow-down" }, 429);
-      let b;
-      try { b = JSON.parse(await request.text()); } catch { return json({ error: "bad-json" }, 400); }
-      const name = cleanName(b.name), coins = Math.max(0, Math.min(1e12, Math.floor(+b.coins || 0)));
-      if (!name || /^player\d*$/i.test(name) || this.bad(name)) return json({ ok: false });
-      this.lastCasino.set(who, now);
-      if (this.lastCasino.size > 5000) this.lastCasino.clear();
-      this.sql.exec(`INSERT INTO casino (week, key, name, coins, updated) VALUES (?, ?, ?, ?, ?)
-        ON CONFLICT(week, key) DO UPDATE SET coins = excluded.coins, name = excluded.name, updated = excluded.updated`, weekOf(now), name.toLowerCase(), name, coins, now);
-      this.sql.exec(`DELETE FROM casino WHERE week < ?`, weekOf(now) - 4);
-      return json({ ok: true });
-    }
     if (url.pathname === "/announce") { const a = this.kvGet("announce"); return json(a ? JSON.parse(a) : {}); }
     if (url.pathname === "/add" && request.method === "POST") {
       const { game, name, r, fid } = await request.json();
@@ -721,12 +742,14 @@ export class Presence extends DurableObject {
       const msg = { t: "dm", from: a.id, name: a.name || "A friend", text, at: now };
       const socks = this.ctx.getWebSockets(m.to);
       for (const s of socks) trySend(s, JSON.stringify(msg));
-      if (!socks.length) {
+      // Only keep mail for codes that have connected before, so random codes can't fill storage.
+      const stored = !socks.length && !!(await this.ctx.storage.get("k:" + m.to));
+      if (stored) {
         const box = (await this.ctx.storage.get("mail:" + m.to)) || [];
         box.push(msg);
         await this.ctx.storage.put("mail:" + m.to, box.slice(-30));
       }
-      trySend(ws, JSON.stringify({ t: "dmok", to: m.to, at: now, stored: !socks.length }));
+      trySend(ws, JSON.stringify({ t: "dmok", to: m.to, at: now, stored }));
     } else if (m.t === "where") {
       a.game = typeof m.game === "string" && /^[a-z0-9]{1,16}$/.test(m.game) ? m.game : null;
       ws.serializeAttachment(a);
