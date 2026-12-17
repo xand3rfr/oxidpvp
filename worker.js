@@ -27,6 +27,13 @@ const CODE_RE = /^[A-Z0-9]{5}$/;
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    // Shut down: every request gets the closing page. The classes below stay exported so the
+    // Durable Object migrations keep applying; nothing else runs.
+    if (url.pathname === "/sw.js") {
+      return new Response('self.addEventListener("install",()=>self.skipWaiting());self.addEventListener("activate",e=>e.waitUntil((async()=>{for(const k of await caches.keys())await caches.delete(k);await self.registration.unregister();})()));', { headers: { "content-type": "text/javascript", "cache-control": "no-store" } });
+    }
+    const page = await env.ASSETS.fetch(new Request(new URL("/shutdown.html", url)));
+    return new Response(request.method === "HEAD" ? null : page.body, { status: 410, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
     const room = url.pathname.match(/^\/api\/room\/([a-z0-9]{1,16})\/([A-Z0-9]{5})$/);
     if (room) {
       if (request.headers.get("Upgrade") !== "websocket") return new Response("Expected WebSocket", { status: 426 });
