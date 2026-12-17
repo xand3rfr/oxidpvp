@@ -1,5 +1,10 @@
 // Release notes, newest first. Add a new entry at the top for every update.
 window.CHANGELOG = [
+  { v: "4.1", date: "2026-12-15", title: "Clans and Ranked are back", items: [
+    "Fixed: the Clans page and the Ranked leaderboard stopped loading after the casino moved out. Both work again",
+    "Clan points now only count wins from the real player, so nobody can pump another clan's score",
+    "Behind the scenes: safer admin login and less junk stored for offline messages",
+  ] },
   { v: "4.0", date: "2026-11-05", title: "OXID Casino could come back", items: [
     "Removed the \"gamble with friends\" banner, since OXID Casino has shut down",
     "New pop-up: if we get more people on this game, OXID Casino comes back for a limited time",

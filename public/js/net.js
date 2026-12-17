@@ -450,7 +450,7 @@
     hist.unshift({ g: game, r: result, at: Date.now() });
     store.set(HIST_KEY, JSON.stringify(hist.slice(0, 100)));
     weeklyEvent({ kind: "game", game, result });
-    if (reportTo && !reportTo.conn.closed) reportTo.conn.send({ rec: { r: result, name: reportTo.name, fid: identity.id, duel: !!(gameById(game) || {}).duel } });
+    if (reportTo && !reportTo.conn.closed) reportTo.conn.send({ rec: { r: result, name: reportTo.name, fid: identity.id, key: identity.key, duel: !!(gameById(game) || {}).duel } });
     // Let other OXIDPVP tabs know (a tournament tab uses this to fill in the bracket).
     try { new BroadcastChannel("oxidpvp").postMessage({ t: "result", game, result, code: reportTo && reportTo.code }); } catch {}
   }
