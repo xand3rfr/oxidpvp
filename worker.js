@@ -1,3 +1,5 @@
+import { gate, stamp, isPrivateHost, Gate } from "./gate.js";
+export { Gate };
 // Cloudflare Worker for oxidpvp.net
 // Serves the static site from public/, and runs game rooms at /api/room/<game>/<CODE>.
 //
@@ -27,13 +29,18 @@ const CODE_RE = /^[A-Z0-9]{5}$/;
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    // Shut down: every request gets the closing page. The classes below stay exported so the
-    // Durable Object migrations keep applying; nothing else runs.
+    // The private copy (old7.oxidpvp.net) runs the real site behind the gate in gate.js.
+    if (isPrivateHost(url.hostname)) {
+      const g = await gate(request, env, url, { name: "OXIDPVP", c: "#ef4444" });
+      if (g) return g;
+    } else {
+    // Shut down: every public request gets the closing page.
     if (url.pathname === "/sw.js") {
       return new Response('self.addEventListener("install",()=>self.skipWaiting());self.addEventListener("activate",e=>e.waitUntil((async()=>{for(const k of await caches.keys())await caches.delete(k);await self.registration.unregister();})()));', { headers: { "content-type": "text/javascript", "cache-control": "no-store" } });
     }
     const page = await env.ASSETS.fetch(new Request(new URL("/shutdown.html", url)));
     return new Response(request.method === "HEAD" ? null : page.body, { status: 410, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+    }
     const room = url.pathname.match(/^\/api\/room\/([a-z0-9]{1,16})\/([A-Z0-9]{5})$/);
     if (room) {
       if (request.headers.get("Upgrade") !== "websocket") return new Response("Expected WebSocket", { status: 426 });
@@ -89,7 +96,7 @@ export default {
       return env.PRESENCE.get(env.PRESENCE.idFromName("presence")).fetch(request);
     }
     if (url.pathname.startsWith("/api/")) return new Response("Not found", { status: 404 });
-    return env.ASSETS.fetch(request);
+    return stamp(await env.ASSETS.fetch(request));
   },
 };
 

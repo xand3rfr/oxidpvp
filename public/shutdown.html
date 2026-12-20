@@ -2,1483 +2,340 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OXIDPVP and Orbit · Offline</title>
-<meta name="description" content="OXIDPVP and Orbit shut down on December 17, 2026. Thanks for playing.">
-<meta name="robots" content="noindex">
-<meta name="theme-color" content="#000000">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23000'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%23ff2e93' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='13' fill='none' stroke='%23ff2e93' stroke-width='7'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;500;600;700;800&family=Funnel+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Unbounded:wght@700;800;900&display=swap" rel="stylesheet">
-<script type="importmap">
-{ "imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-} }
-</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Match over · OXIDPVP &amp; Orbit</title>
+<meta name="description" content="OXIDPVP and Orbit are offline. GG, and thanks for playing.">
+<meta name="theme-color" content="#050507">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,700&display=swap" rel="stylesheet">
 <style>
-:root{
-  --bg:#000;--fg:#f4f4f5;--mut:#a1a1aa;--dim:#5f5f68;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);
-  --glass:rgba(16,16,18,.62);--pink:#ff2e93;--pinkhi:#ff6fb5;--violet:#8b5cf6;--red:#ff3b4e;--green:#34d399;--gold:#f2c14e;
-  --display:"Funnel Display","Helvetica Neue",Arial,sans-serif;--sans:"Funnel Sans","Helvetica Neue",Arial,sans-serif;
-  --mono:"Geist Mono",ui-monospace,Menlo,monospace;--orbit:"Unbounded","Funnel Display",sans-serif;
-}
+:root{--a:#ef4444;--a2:#f5b41a;--ink:#f1f2f5;--mut:#9097a3;--dim:#5d636e;--hud:"Chakra Petch",system-ui,sans-serif}
+html.orbit{--a:#ec4899;--a2:#a78bfa}
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;scroll-padding-top:90px}
-body{background:var(--bg);color:var(--fg);font:16px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
-body.lock{overflow:hidden}
-a{color:inherit;text-decoration:none}
-button,input{font:inherit;color:inherit}
-button{cursor:pointer;border:0;background:none}
-::selection{background:var(--pink);color:#fff}
+html,body{height:100%;background:#050507;color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+.vig{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(110% 80% at 50% 45%,transparent 45%,rgba(0,0,0,.8))}
+.lb{position:fixed;left:0;right:0;height:11vh;background:#000;z-index:40;transition:transform 1.2s cubic-bezier(.7,0,.2,1)}
+.lb.t{top:0}.lb.b{bottom:0}
+body.open .lb.t{transform:translateY(-100%)}body.open .lb.b{transform:translateY(100%)}
+#stage{position:fixed;inset:0;z-index:5}
+#stage.shake{animation:shake .5s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shake{10%,90%{transform:translate(-2px,1px)}20%,80%{transform:translate(4px,-2px)}30%,50%,70%{transform:translate(-7px,3px)}40%,60%{transform:translate(7px,-3px)}}
+.flash{position:fixed;inset:0;z-index:30;background:#fff;opacity:0;pointer-events:none}
+.flash.go{animation:flash .7s ease-out}
+@keyframes flash{0%{opacity:.85}100%{opacity:0}}
 
-/* ---------- the 3D stage sits behind everything ---------- */
-#stage{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block}
-body.flat #stage{display:none}
-body.flat{background:radial-gradient(900px 600px at 50% 30%,rgba(255,46,147,.18),transparent 70%),#000}
-.vig{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,transparent 40%,rgba(0,0,0,.75) 100%)}
-.content{position:relative;z-index:2}
+/* HUD */
+.hud{position:fixed;left:0;right:0;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 26px;font:600 13px/1 var(--hud);letter-spacing:.16em;text-transform:uppercase;color:var(--mut);opacity:0;transform:translateY(-10px);transition:opacity .6s,transform .6s}
+body.hudon .hud{opacity:1;transform:none}
+.hud .brand{display:flex;align-items:center;gap:10px;color:var(--ink)}
+.hud .brand i{width:10px;height:10px;background:var(--a);transform:rotate(45deg);box-shadow:0 0 12px var(--a)}
+.hud .mid{display:flex;align-items:center;gap:14px}
+.hud .clock{font:700 20px/1 var(--hud);letter-spacing:.06em;color:var(--ink);padding:7px 14px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.4);clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.hud .clock.red{color:var(--a);border-color:var(--a)}
+.hud .ping b{color:#22c55e;font-weight:700}
+.hud .ping b.bad{color:var(--a)}
 
-/* ---------- cinematic open ---------- */
-.bars{position:fixed;left:0;right:0;height:13vh;background:#000;z-index:60;transition:transform 1.4s cubic-bezier(.7,0,.2,1)}
-.bars.t{top:0}.bars.b{bottom:0}
-body.open .bars.t{transform:translateY(-100%)}
-body.open .bars.b{transform:translateY(100%)}
-.curtain{position:fixed;inset:0;background:#000;z-index:59;transition:opacity 1.6s ease .2s;pointer-events:none}
-body.open .curtain{opacity:0}
-.credit{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:61;font:500 12px var(--mono);letter-spacing:.42em;text-transform:uppercase;color:#8a8a93;opacity:0;transition:opacity .8s;white-space:nowrap;pointer-events:none}
-.credit.on{opacity:1}
-body.open .credit{opacity:0}
+/* center text */
+.center{position:absolute;inset:0;display:grid;place-items:center;text-align:center;pointer-events:none}
+.count{font:700 clamp(120px,24vw,300px)/1 var(--hud);color:var(--ink);text-shadow:0 0 60px rgba(255,255,255,.25)}
+.count.pop{animation:cnt .9s cubic-bezier(.16,1,.3,1) both}
+@keyframes cnt{0%{transform:scale(2.2);opacity:0;filter:blur(12px)}25%{opacity:1;filter:none}80%{transform:scale(.92);opacity:1}100%{transform:scale(.85);opacity:0}}
+.over{display:none}
+.over.on{display:block}
+.over h1{font:italic 700 clamp(64px,13vw,190px)/.86 var(--hud);letter-spacing:-.02em;text-transform:uppercase}
+.over h1 span{display:inline-block;animation:slam .55s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(var(--i) * 45ms)}
+.over h1 .w2{color:var(--a);text-shadow:0 0 50px color-mix(in srgb,var(--a) 50%,transparent)}
+@keyframes slam{from{transform:translateY(-120%) scale(1.4);opacity:0}}
+.over p{margin-top:18px;font:600 clamp(13px,1.6vw,17px)/1.4 var(--hud);letter-spacing:.28em;text-transform:uppercase;color:var(--mut);animation:up .8s ease .7s both}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+.over.leave{animation:leave .8s cubic-bezier(.7,0,.84,0) forwards}
+@keyframes leave{to{transform:scale(.7) translateY(-30vh);opacity:0;filter:blur(8px)}}
 
-/* ---------- nav pill ---------- */
-.nav{position:fixed;top:14px;left:50%;transform:translate(-50%,-140%);z-index:40;width:min(1180px,calc(100% - 28px));display:flex;align-items:center;gap:14px;
-  padding:8px 8px 8px 16px;border-radius:16px;background:rgba(10,10,12,.62);border:1px solid var(--line2);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);
-  transition:transform 1s cubic-bezier(.2,.8,.2,1) 1.1s}
-body.open .nav{transform:translate(-50%,0)}
-.logo{display:flex;align-items:center;gap:9px;font:700 16px var(--display);letter-spacing:-.01em;white-space:nowrap}
-.logo svg{width:22px;height:22px;flex:none}
-.logo i{font-style:normal;color:var(--dim);font-weight:500}
-.ntag{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mut);white-space:nowrap}
-.ntag b{width:6px;height:6px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red)}
-.ntabs{margin:0 auto;display:flex;gap:2px;padding:4px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid var(--line)}
-.ntabs a{font-size:14px;color:var(--mut);padding:6px 13px;border-radius:9px;transition:color .2s,background .2s}
-.ntabs a:hover{color:var(--fg)}
-.ntabs a.on{background:rgba(255,255,255,.09);color:var(--fg)}
-.nright{display:flex;gap:6px}
-.b{height:38px;padding:0 15px;border-radius:11px;display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;border:1px solid var(--line2);background:rgba(255,255,255,.04);transition:background .2s,transform .15s}
-.b:hover{background:rgba(255,255,255,.1)}
-.b:active{transform:scale(.97)}
-.b.w{background:#fff;color:#000;border-color:#fff}
-.b.w:hover{background:#e7e7e9}
-.snd i{width:7px;height:7px;border-radius:50%;background:var(--dim)}
-.snd[aria-pressed="true"] i{background:var(--pink);box-shadow:0 0 8px var(--pink)}
+/* scoreboard */
+.board{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:84px 20px 30px}
+.board.on{display:flex}
+.panel{width:min(980px,100%);display:grid;grid-template-columns:1.35fr 1fr;gap:16px}
+.card{position:relative;background:rgba(12,13,18,.86);border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(10px);clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,20px 100%,0 calc(100% - 20px));opacity:0;transform:translateY(30px)}
+.board.on .card{animation:card .8s cubic-bezier(.16,1,.3,1) forwards}
+.board.on .card:nth-child(2){animation-delay:.15s}
+@keyframes card{to{opacity:1;transform:none}}
+.ch{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid rgba(255,255,255,.08);font:700 12px/1 var(--hud);letter-spacing:.24em;text-transform:uppercase;color:var(--mut)}
+.ch b{color:var(--a)}
+.rows{padding:6px 0}
+.row{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:12px;padding:11px 20px;opacity:0;transform:translateX(-14px)}
+.board.on .row{animation:row .5s cubic-bezier(.16,1,.3,1) forwards;animation-delay:calc(.45s + var(--i) * 110ms)}
+@keyframes row{to{opacity:1;transform:none}}
+.row:nth-child(odd){background:rgba(255,255,255,.025)}
+.row span{color:#c5cad3}
+.row small{display:block;color:var(--dim);font-size:12px}
+.row b{font:700 30px/1 var(--hud);font-variant-numeric:tabular-nums}
+.row b.red{color:var(--a)}
+.mvp{padding:22px 20px 24px;display:flex;flex-direction:column;gap:14px;height:calc(100% - 45px)}
+.mvp .k{font:700 12px var(--hud);letter-spacing:.24em;color:var(--a2);text-transform:uppercase}
+.mvp h2{font:italic 700 56px/.9 var(--hud);text-transform:uppercase}
+.mvp p{color:var(--mut);font-size:14px}
+.xp{margin-top:auto}
+.xp .l{display:flex;justify-content:space-between;font:700 12px var(--hud);letter-spacing:.16em;color:var(--mut);text-transform:uppercase}
+.xp .l b{color:var(--ink)}
+.xp .bar{position:relative;margin-top:8px;height:12px;background:rgba(255,255,255,.07);overflow:hidden;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
+.xp .bar i{position:absolute;inset:0;background:linear-gradient(90deg,var(--a),var(--a2));transform-origin:0 50%;transform:scaleX(0)}
+.board.on .xp .bar i{animation:xp 2.2s cubic-bezier(.4,0,.2,1) 1.4s forwards}
+@keyframes xp{60%{transform:scaleX(1)}61%{transform:scaleX(0)}100%{transform:scaleX(1)}}
+.lvl{font:700 13px var(--hud);letter-spacing:.2em;color:var(--a2);text-transform:uppercase;opacity:0}
+.board.on .lvl{animation:lvl .6s cubic-bezier(.2,1.4,.4,1) 2.8s forwards}
+@keyframes lvl{from{opacity:0;transform:scale(1.6)}to{opacity:1;transform:none}}
+.why{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:16px 20px}
+.why p{color:#c5cad3;max-width:56ch}
+.why p b{color:var(--ink)}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.btn{height:46px;padding:0 22px;display:inline-flex;align-items:center;gap:10px;font:700 14px var(--hud);letter-spacing:.16em;text-transform:uppercase;text-decoration:none;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);transition:background .2s,transform .15s}
+.btn:hover{background:rgba(255,255,255,.12)}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--a);border-color:var(--a);color:#fff}
+.btn.pri:hover{filter:brightness(1.12)}
+.btn kbd{font:600 11px var(--hud);padding:2px 6px;border:1px solid currentColor;opacity:.7}
 
-/* ---------- hero ---------- */
-.hero{position:relative;height:100vh;min-height:680px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:90px 20px 120px}
-.h1{font:700 clamp(46px,8.4vw,124px)/.95 var(--display);letter-spacing:-.045em;text-shadow:0 10px 60px rgba(0,0,0,.6)}
-.h1 .ln{display:block;overflow:hidden;padding-bottom:.06em}
-.h1 .ln span{display:inline-block;transform:translateY(110%);transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
-body.open .h1 .ln span{transform:none}
-body.open .h1 .ln:nth-child(1) span{transition-delay:1.5s}
-body.open .h1 .ln:nth-child(2) span{transition-delay:1.65s}
-.h1 em{font-style:normal;background:linear-gradient(180deg,#fff 20%,#ff8fc4 60%,var(--red));-webkit-background-clip:text;background-clip:text;color:transparent}
-.fade{opacity:0;transform:translateY(16px);filter:blur(6px);transition:opacity 1s ease,transform 1s cubic-bezier(.2,.8,.2,1),filter 1s ease}
-body.open .fade{opacity:1;transform:none;filter:none}
-body.open .d1{transition-delay:1.9s}body.open .d2{transition-delay:2.05s}body.open .d3{transition-delay:2.2s}body.open .d4{transition-delay:2.35s}
-.lead{text-shadow:0 2px 20px rgba(0,0,0,.9);margin-top:22px;font-size:clamp(16px,1.6vw,19px);color:#c9c9cf;max-width:560px}
-.lead b{color:#fff;font-weight:600}
-.word{display:inline-flex;align-items:center;justify-content:center;padding:0 10px;margin:0 2px;height:1.6em;border-radius:9px;border:1px solid var(--line2);background:rgba(255,255,255,.06);font:600 .95em var(--display);color:#fff;vertical-align:middle;min-width:5.2em;transition:width .3s}
-.bar{margin-top:30px;width:min(560px,100%);display:flex;align-items:center;gap:8px;padding:8px 8px 8px 18px;border-radius:16px;background:rgba(10,10,12,.7);border:1px solid rgba(52,211,153,.0);
-  box-shadow:0 0 0 1px var(--line2),0 20px 60px -20px rgba(0,0,0,.9);backdrop-filter:blur(14px);transition:box-shadow .4s}
-.bar.no{box-shadow:0 0 0 1px rgba(255,59,78,.55),0 0 40px -10px rgba(255,59,78,.5)}
-.bar.no{animation:nope .35s}
-@keyframes nope{20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
-.bar label{font:600 19px var(--display);color:var(--dim);white-space:nowrap}
-.bar input{flex:1;min-width:0;background:none;border:0;outline:none;font:600 19px var(--display);letter-spacing:.06em;text-transform:uppercase;color:#fff;caret-color:var(--pink)}
-.bar input::placeholder{color:#3d3d44}
-.bar .b{height:46px;padding:0 22px;font-size:15px;border-radius:11px}
-.res{min-height:22px;margin-top:12px;font-size:14px;color:var(--mut)}
-.res b{color:var(--red);font-weight:600}
-.try{display:flex;gap:6px;align-items:center;justify-content:center;font-size:13px;color:var(--dim);margin-top:4px}
-.try button{font:500 12px var(--mono);padding:4px 9px;border-radius:7px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:#c9c9cf}
-.try button:hover{background:rgba(255,255,255,.1)}
-.checks{display:flex;gap:22px;justify-content:center;margin-top:22px;font-size:14px;color:var(--mut);flex-wrap:wrap}
-.checks span::before{content:"";display:inline-block;width:12px;height:7px;border-left:2px solid var(--red);border-bottom:2px solid var(--red);transform:rotate(-45deg) translateY(-3px);margin-right:8px}
+/* credits */
+.credits{position:absolute;inset:0;display:none;overflow:hidden;-webkit-mask:linear-gradient(transparent,#000 18%,#000 82%,transparent);mask:linear-gradient(transparent,#000 18%,#000 82%,transparent)}
+.credits.on{display:block}
+.roll{position:absolute;left:0;right:0;top:100%;text-align:center;padding:0 20px}
+.credits.on .roll{animation:roll var(--dur,60s) linear forwards}
+@keyframes roll{to{transform:translateY(calc(-100% - 100vh))}}
+.roll h3{font:700 13px var(--hud);letter-spacing:.32em;color:var(--a);text-transform:uppercase;margin:70px 0 18px}
+.roll .big{font:italic 700 clamp(56px,10vw,120px)/.9 var(--hud);text-transform:uppercase}
+.roll .by{margin-top:16px;color:var(--mut);font:600 15px var(--hud);letter-spacing:.2em;text-transform:uppercase}
+.roll ul{list-style:none;display:grid;gap:9px}
+.roll li{font:600 clamp(18px,2.2vw,24px)/1.2 var(--hud);letter-spacing:.04em}
+.roll li small{display:block;font:500 12px system-ui;color:var(--dim);letter-spacing:0;margin-top:2px}
+.roll .gg{margin-top:46vh;font:italic 700 clamp(120px,22vw,260px)/.8 var(--hud)}
+.roll .gg + p{color:var(--mut);margin-top:22px;font:600 14px var(--hud);letter-spacing:.24em;text-transform:uppercase}
+.skip{position:fixed;right:22px;bottom:20px;z-index:45;font:700 12px var(--hud);letter-spacing:.2em;text-transform:uppercase;color:var(--mut);padding:9px 14px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.5);opacity:0;transition:opacity .4s}
+body.skippable .skip{opacity:1}
+.skip:hover{color:var(--ink)}
+.snd{position:fixed;left:22px;bottom:20px;z-index:45;font:700 12px var(--hud);letter-spacing:.2em;text-transform:uppercase;color:var(--mut);padding:9px 14px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.5)}
+.snd:hover{color:var(--ink)}
+.snd.on{color:var(--a);border-color:var(--a)}
 
-/* floating cards */
-.float{position:absolute;top:50%;width:230px;border-radius:18px;overflow:hidden;background:rgba(14,14,16,.82);border:1px solid var(--line2);backdrop-filter:blur(12px);
-  box-shadow:0 40px 80px -30px rgba(0,0,0,.9);transition:transform .25s ease-out,opacity 1.2s ease 2.4s;opacity:0;text-align:left}
-body.open .float{opacity:1}
-.float.l{left:3vw}.float.r{right:3vw}
-.float .art{height:118px;position:relative;overflow:hidden}
-.float .art svg{width:100%;height:100%;display:block}
-.float .bd{padding:14px 15px 16px}
-.float small{display:flex;justify-content:space-between;font-size:11.5px;color:var(--dim)}
-.float small b{color:var(--red);font-weight:600;display:flex;align-items:center;gap:5px}
-.float small b::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
-.float h4{font:700 17px/1.2 var(--display);margin:6px 0 4px}
-.float p{font-size:13px;color:var(--mut);line-height:1.45}
-.float .pill{margin-top:12px;display:block;text-align:center;font:600 12px var(--mono);padding:8px;border-radius:9px;background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--mut)}
-.orbart{background:radial-gradient(120px 80px at 70% 30%,rgba(139,92,246,.45),transparent 70%),linear-gradient(160deg,#1a1030,#07060c);display:grid;place-items:center}
-.orbart i{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#c4b5fd 40%,#5b21b6);box-shadow:0 0 40px rgba(139,92,246,.6);position:relative}
-.orbart i::after{content:"";position:absolute;left:-26px;right:-26px;top:16px;height:14px;border:2px solid rgba(255,255,255,.7);border-radius:50%;transform:rotate(-20deg)}
-
-/* toast */
-.toast{position:fixed;right:18px;bottom:84px;z-index:30;display:flex;align-items:center;gap:11px;padding:10px 14px 10px 10px;border-radius:14px;background:rgba(14,14,16,.88);border:1px solid var(--line2);backdrop-filter:blur(14px);
-  box-shadow:0 20px 50px -20px #000;transform:translateY(20px);opacity:0;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .5s;max-width:290px}
-.toast.on{transform:none;opacity:1}
-.toast .ic{width:34px;height:34px;border-radius:10px;background:#000;border:1.5px solid var(--pink);display:grid;place-items:center;flex:none}
-.toast .ic::after{content:"";width:11px;height:11px;border:3px solid var(--pinkhi);border-radius:50%}
-.toast small{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--dim)}
-.toast small::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--red)}
-.toast b{display:block;font:600 14px var(--display)}
-
-/* bottom tab bar */
-.tabs{position:fixed;left:50%;bottom:16px;transform:translate(-50%,160%);z-index:40;display:flex;gap:2px;padding:5px;border-radius:14px;background:rgba(10,10,12,.72);border:1px solid var(--line2);backdrop-filter:blur(16px);transition:transform 1s cubic-bezier(.2,.8,.2,1) 2.6s;max-width:calc(100% - 24px);overflow-x:auto;scrollbar-width:none}
-body.open .tabs{transform:translate(-50%,0)}
-.tabs a{position:relative;font-size:13.5px;color:var(--mut);padding:8px 14px;border-radius:10px;white-space:nowrap;transition:color .2s,background .2s}
-.tabs a:hover{color:#fff}
-.tabs a.on{color:#fff;background:rgba(255,255,255,.08)}
-.tabs a.on::after{content:"";position:absolute;left:50%;bottom:3px;width:14px;height:2px;margin-left:-7px;border-radius:2px;background:var(--pink)}
-
-/* ---------- sections ---------- */
-section.s{position:relative;padding:150px 24px 60px}
-.sh{text-align:center;max-width:900px;margin:0 auto 46px}
-.eyebrow{font:500 12px var(--mono);letter-spacing:.32em;text-transform:uppercase;color:var(--dim);margin-bottom:16px}
-.h2{font:700 clamp(36px,5.6vw,76px)/1 var(--display);letter-spacing:-.04em;text-shadow:0 6px 40px rgba(0,0,0,.85)}
-.h2 .g{color:#8a8a94}
-.sub{margin-top:16px;font-size:17px;color:var(--mut)}
-.rv{opacity:0;transform:translateY(40px) scale(.98);filter:blur(8px);transition:opacity 1s ease,transform 1.1s cubic-bezier(.2,.8,.2,1),filter 1s ease}
-.rv.in{opacity:1;transform:none;filter:none}
-.panel{border-radius:20px;background:rgba(12,12,14,.78);border:1px solid var(--line2);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 40px 100px -40px rgba(0,0,0,.95)}
-
-/* discord-style chat */
-.dc{max-width:720px;margin:0 auto;overflow:hidden}
-.dc-top{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);font-weight:600}
-.dc-top .hash{color:var(--dim);font-size:20px;font-weight:500}
-.dc-top small{color:var(--dim);font-weight:400;font-size:13px;margin-left:6px;padding-left:12px;border-left:1px solid var(--line2)}
-.dc-top .ic{margin-left:auto;display:flex;gap:14px;color:var(--dim)}
-.dc-body{height:430px;display:flex;flex-direction:column;justify-content:flex-end;gap:16px;padding:20px 18px 10px;overflow:hidden}
-.msg{display:flex;gap:12px;animation:pop .4s cubic-bezier(.2,.8,.2,1) both}
-.msg .av{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;color:#fff}
-.msg .who{font-weight:600;font-size:15px;display:flex;align-items:center;gap:7px}
-.msg .who time{font-size:11.5px;color:var(--dim);font-weight:400}
-.msg .app{font:700 9.5px var(--sans);letter-spacing:.04em;background:#5865f2;color:#fff;border-radius:4px;padding:1px 5px}
-.msg p{font-size:15px;color:#d4d4d8}
-.msg.sys p{color:var(--red)}
-.msg .emb{margin-top:6px;border-left:3px solid var(--red);background:rgba(255,255,255,.03);border-radius:6px;padding:10px 12px;font-size:13.5px;color:var(--mut);max-width:420px}
-.msg .emb b{display:block;color:#fff;font-size:14px;margin-bottom:2px}
-.leave{font-size:13.5px;color:var(--dim);display:flex;align-items:center;gap:10px;animation:pop .4s both;padding-left:6px}
-.leave::before{content:"←";color:var(--red);font-weight:700}
-.leave b{color:#c9c9cf;font-weight:600}
-@keyframes pop{from{opacity:0;transform:translateY(10px)}}
-.dc-typing{height:22px;padding:0 18px;font-size:12.5px;color:var(--dim)}
-.dc-in{margin:0 14px 14px;padding:12px 14px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--line);color:#4b4b52;font-size:14px;display:flex;gap:10px;align-items:center}
-.dc-in::before{content:"+";width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.1);color:#888;display:grid;place-items:center;font-weight:700}
-
-/* games */
-.grid{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
-.gc{position:relative;border-radius:18px;overflow:hidden;background:rgba(14,10,13,.85);border:1px solid var(--line);transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .3s,opacity .8s,filter .8s;opacity:0;transform:translateY(30px)}
-.gc.in{opacity:1;transform:none}
-.gc:hover{transform:translateY(-6px) scale(1.01);border-color:rgba(255,111,181,.4);box-shadow:0 30px 70px -30px rgba(255,46,147,.55)}
-.gc::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(360px 200px at var(--mx,50%) var(--my,0%),rgba(255,111,181,.14),transparent 60%);opacity:0;transition:opacity .3s}
-.gc:hover::before{opacity:1}
-.gc .art{aspect-ratio:16/9;overflow:hidden;border-bottom:1px solid var(--line);background:#070407;position:relative}
-.gc .art svg{width:100%;height:100%;display:block;filter:grayscale(1) brightness(.42) contrast(1.1);transition:filter .6s,transform .6s cubic-bezier(.2,.8,.2,1)}
-.gc:hover .art svg{filter:none;transform:scale(1.05)}
-.gc .tg{position:absolute;left:11px;top:11px;font:600 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;padding:4px 9px;border-radius:999px;background:rgba(0,0,0,.7);border:1px solid var(--line2);transition:opacity .3s}
-.gc:hover .tg{opacity:0}
-.gc .bd{padding:15px 17px 17px}
-.gc h3{font:600 17px var(--display);letter-spacing:-.01em;color:#b7b7be;transition:color .3s}
-.gc:hover h3{color:#fff}
-.gc p{margin-top:4px;font-size:13.5px;color:var(--dim);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-
-/* orbit */
-.orb{max-width:1180px;margin:0 auto;padding:44px 40px;position:relative;overflow:hidden;border-color:rgba(139,92,246,.28);
-  background:radial-gradient(800px 300px at 85% 0%,rgba(139,92,246,.22),transparent 70%),rgba(10,8,16,.82)}
-.orb .tag{display:inline-flex;align-items:center;gap:8px;font:700 10.5px var(--orbit);letter-spacing:.22em;border:1px solid rgba(139,92,246,.45);background:rgba(139,92,246,.12);padding:7px 13px;border-radius:999px}
-.orb .tag i{width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red)}
-.orb h3{margin:16px 0 10px;font:900 clamp(48px,8vw,110px)/.9 var(--orbit);letter-spacing:-.03em;background:linear-gradient(180deg,#fff 30%,var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent;position:relative}
-.orb h3::before,.orb h3::after{content:"ORBIT";position:absolute;inset:0;-webkit-text-fill-color:currentColor;mix-blend-mode:screen;opacity:0}
-.orb:hover h3::before{opacity:.8;color:#0ff;transform:translate(-3px,0);clip-path:inset(12% 0 55% 0);animation:sl .3s steps(2) infinite}
-.orb:hover h3::after{opacity:.8;color:#ff2d6f;transform:translate(3px,0);clip-path:inset(58% 0 8% 0);animation:sl .25s steps(2) infinite reverse}
-@keyframes sl{0%{clip-path:inset(10% 0 55% 0)}50%{clip-path:inset(60% 0 10% 0)}100%{clip-path:inset(30% 0 40% 0)}}
-.orb > p{color:#a8a3bb;max-width:560px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
-.chip{font:700 11px var(--orbit);letter-spacing:.06em;text-transform:uppercase;padding:10px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);color:#6e6a80;transition:all .2s}
-.chip:hover{color:#fff;border-color:rgba(139,92,246,.6);background:rgba(139,92,246,.2);transform:translateY(-2px);box-shadow:0 10px 30px -10px rgba(139,92,246,.7)}
-.coin{position:absolute;right:46px;top:44px;width:108px;height:108px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3a8,#f2c14e 45%,#b07400);box-shadow:inset 0 -7px 0 rgba(0,0,0,.18),0 24px 50px -14px rgba(242,193,78,.55);display:grid;place-items:center;font:900 36px var(--orbit);color:#8a5600;cursor:pointer;user-select:none;transition:filter .6s}
-.coin.dull{filter:grayscale(1) brightness(.5)}
-.coin.spin{animation:cs .9s cubic-bezier(.3,.7,.3,1)}
-@keyframes cs{to{transform:rotateY(1080deg)}}
-.coinn{position:absolute;right:30px;top:162px;width:140px;text-align:center;font:600 11.5px var(--mono);color:#77728a;min-height:14px}
-
-/* numbers */
-.dash{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.stat{padding:20px 20px 22px}
-.stat small{font-size:13px;color:var(--mut)}
-.stat b{display:block;margin-top:6px;font:700 40px/1 var(--display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.stat em{display:block;margin-top:6px;font-style:normal;font-size:12.5px;color:var(--dim)}
-.stat.p b{color:var(--pinkhi)}.stat.v b{color:#a78bfa}
-.chart{grid-column:span 3;padding:20px 22px 18px}
-.chart .top{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:15px;margin-bottom:18px;gap:10px;flex-wrap:wrap}
-.chart .top span{font-weight:400;color:var(--dim);font-size:13px;margin-left:6px}
-.legend{display:flex;gap:14px;font-size:12.5px;color:var(--mut);font-weight:400}
-.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
-.cols{height:220px;display:flex;align-items:flex-end;gap:6px;border-bottom:1px solid var(--line2);position:relative}
-.col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;height:100%;position:relative;cursor:default}
-.col i{display:block;border-radius:4px 4px 1px 1px;height:0;transition:height 1.2s cubic-bezier(.2,.8,.2,1)}
-.col i.o{background:linear-gradient(180deg,var(--pinkhi),var(--pink))}
-.col i.r{background:linear-gradient(180deg,#c4b5fd,var(--violet))}
-.col .tip{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);font:600 11px var(--mono);background:#fff;color:#000;padding:3px 7px;border-radius:6px;white-space:nowrap;opacity:0;transition:opacity .15s;pointer-events:none}
-.col:hover .tip{opacity:1}
-.labels{display:flex;gap:6px;margin-top:8px}
-.labels span{flex:1;text-align:center;font:500 10.5px var(--mono);color:var(--dim);white-space:nowrap;overflow:hidden}
-.tl{padding:18px 20px}
-.tl h4{font-size:15px;margin-bottom:12px}
-.tl li{list-style:none;display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px;color:var(--mut)}
-.tl li time{font:500 11.5px var(--mono);color:var(--dim);width:48px;flex:none;padding-top:2px}
-.tl li b{color:#fff;font-weight:600}
-
-/* bye */
-.bye{min-height:100vh;display:flex;align-items:center;padding:120px 24px 140px}
-.bye .bin{max-width:1180px;margin:0 auto;width:100%}
-.gg{font:800 clamp(120px,22vw,320px)/.8 var(--display);letter-spacing:-.06em;background:linear-gradient(180deg,#fff 30%,rgba(255,255,255,.25));-webkit-background-clip:text;background-clip:text;color:transparent}
-.letter{max-width:540px;margin-top:34px;font-size:18px;color:#c9c9cf}
-.letter p+p{margin-top:14px}
-.letter b{color:#fff}
-.sig{margin-top:26px;color:var(--mut);font-size:15px}
-.sig b{color:#fff}
-.cta{display:flex;gap:10px;margin-top:30px;flex-wrap:wrap}
-.cta .b{height:48px;padding:0 22px;font-size:15px;border-radius:13px}
-footer{position:relative;z-index:2;border-top:1px solid var(--line);padding:26px 24px 100px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;max-width:1228px;margin:0 auto;font-size:13.5px;color:var(--dim)}
-footer a{color:#c9c9cf;border-bottom:1px solid var(--line2)}
-
-@media (max-width:1100px){.float{display:none}}
-@media (max-width:900px){
-  .ntabs,.ntag{display:none}
-  .nav{padding-left:12px}
-  .nright{margin-left:auto}
-  .dash{grid-template-columns:repeat(2,1fr)}
-  .chart{grid-column:span 2}
-  .orb{padding:30px 22px}
-  .coin{position:relative;right:auto;top:auto;width:76px;height:76px;font-size:26px;margin-bottom:12px}
-  .coinn{position:static;width:auto;text-align:left;margin:-6px 0 10px}
-  .toast{display:none}
-  .bar label{font-size:16px}.bar input{font-size:16px}
-  .snd span{display:none}
+@media (max-width:820px){
+  html,body{overflow:auto}
+  .panel{grid-template-columns:1fr}
+  .board{position:relative;min-height:100%;padding-top:76px}
+  .hud{padding:14px 16px;font-size:11px;background:linear-gradient(#050507 70%,transparent)}.hud .ping{display:none}
+  .snd{display:none}
+  .board{padding-bottom:40px}
+  .mvp h2{font-size:44px}
 }
-@media (max-width:520px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}.gc p{display:none}.gc .bd{padding:10px 12px 12px}.gc h3{font-size:14px}.gc .tg{font-size:8.5px;padding:3px 7px;left:7px;top:7px}section.s{padding-top:110px}.cols{gap:3px}.labels span{font-size:9px}.b.hide-s{display:none}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation:none!important;transition-delay:0s!important}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important}}
 </style>
+<script>if(/orbit/.test(location.hostname))document.documentElement.classList.add("orbit")</script>
 </head>
-<body class="lock">
-<canvas id="stage" aria-hidden="true"></canvas>
-<div class="vig"></div>
-<div class="curtain"></div>
-<div class="bars t"></div><div class="bars b"></div>
-<div class="credit" id="credit">xqnder.xyz presents</div>
+<body>
+<canvas id="fx"></canvas><div class="vig"></div>
+<div class="lb t"></div><div class="lb b"></div>
+<div class="flash" id="flash"></div>
 
-<nav class="nav">
-  <a class="logo" href="#top">
-    <svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#000"/><rect x="2" y="2" width="60" height="60" rx="14" fill="none" stroke="#ff2e93" stroke-width="3"/><circle cx="32" cy="32" r="13" fill="none" stroke="#ff6fb5" stroke-width="7"/></svg>
-    OXIDPVP <i>+</i> Orbit
-  </a>
-  <span class="ntag"><b></b>Offline since Dec 17</span>
-  <div class="ntabs" id="ntabs">
-    <a href="#top" class="on">Home</a><a href="#lobby">Lobby</a><a href="#games">Games</a><a href="#orbit">Orbit</a><a href="#numbers">Numbers</a>
-  </div>
-  <div class="nright">
-    <button class="b snd" id="snd" aria-pressed="false"><i></i><span>Sound</span></button>
-    <a class="b w" href="https://xqnder.xyz">xqnder.xyz</a>
-  </div>
-</nav>
+<header class="hud">
+  <div class="brand"><i></i><span id="hb">OXIDPVP</span></div>
+  <div class="mid"><span>Round 43 / 43</span><span class="clock" id="clock">00:05</span></div>
+  <div class="ping">Ping <b id="ping">24</b> ms</div>
+</header>
 
-<main class="content">
-  <section class="hero" id="top">
-    <h1 class="h1"><span class="ln"><span>OXIDPVP and Orbit</span></span><span class="ln"><span>are <em>offline.</em></span></span></h1>
-    <p class="lead fade d1">43 games and one casino, free the whole time. Hosting got too expensive, so on <b>December 17</b> I turned both off. Thanks for every <span class="word" id="word">room</span></p>
-    <form class="bar fade d2" id="bar" autocomplete="off">
-      <label for="code">oxidpvp.net/#</label>
-      <input id="code" maxlength="5" placeholder="K7QX2" spellcheck="false" autocapitalize="characters">
-      <button class="b w" type="submit">Join</button>
-    </form>
-    <p class="res fade d3" id="res">Got an old room code? Try it.</p>
-    <div class="try fade d3">Try <button data-c="K7QX2">K7QX2</button><button data-c="CRASH">CRASH</button><button data-c="GGWP">GGWP</button></div>
-    <div class="checks fade d4"><span>43 games</span><span>85 days online</span><span>0 servers left</span></div>
+<main id="stage">
+  <div class="center"><div class="count" id="count"></div></div>
+  <div class="center"><div class="over" id="over"><h1 id="ovh"></h1><p id="ovp">Servers shut down · December 2026</p></div></div>
 
-    <div class="float l" id="fl">
-      <div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
-                <defs>
-                  <radialGradient id="lcBg" cx="50%" cy="70%" r="70%"><stop offset="0" stop-color="#3a1426"></stop><stop offset="1" stop-color="#0c0b11"></stop></radialGradient>
-                  <linearGradient id="lcR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f87171"></stop><stop offset="1" stop-color="#b91c1c"></stop></linearGradient>
-                  <linearGradient id="lcY" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fcd34d"></stop><stop offset="1" stop-color="#d97706"></stop></linearGradient>
-                  <linearGradient id="lcB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#60a5fa"></stop><stop offset="1" stop-color="#1d4ed8"></stop></linearGradient>
-                  <linearGradient id="lcK" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2a36"></stop><stop offset="1" stop-color="#111118"></stop></linearGradient>
-                </defs>
-                <rect width="320" height="180" fill="url(#lcBg)"></rect>
-                <g transform="translate(160 188)" font-family="Geist, system-ui, sans-serif" font-weight="800" text-anchor="middle" fill="#fff">
-                  <g transform="rotate(-24)"><rect x="-32" y="-132" width="64" height="94" rx="9" fill="url(#lcR)"></rect><rect x="-26" y="-126" width="52" height="82" rx="6" fill="none" stroke="#fff" stroke-opacity=".3"></rect><text y="-74" font-size="30">7</text></g>
-                  <g transform="rotate(-8)"><rect x="-32" y="-136" width="64" height="94" rx="9" fill="url(#lcY)"></rect><rect x="-26" y="-130" width="52" height="82" rx="6" fill="none" stroke="#fff" stroke-opacity=".3"></rect><text y="-78" font-size="26">+2</text></g>
-                  <g transform="rotate(8)"><rect x="-32" y="-136" width="64" height="94" rx="9" fill="url(#lcB)"></rect><rect x="-26" y="-130" width="52" height="82" rx="6" fill="none" stroke="#fff" stroke-opacity=".3"></rect><text y="-78" font-size="30">3</text></g>
-                  <g transform="rotate(24)">
-                    <rect x="-32" y="-132" width="64" height="94" rx="9" fill="url(#lcK)" stroke="#fff" stroke-opacity=".12"></rect>
-                    <g transform="translate(0 -85)">
-                      <path d="M0 0V-18A18 18 0 0 1 18 0Z" fill="#ef4444"></path><path d="M0 0H18A18 18 0 0 1 0 18Z" fill="#f5b41a"></path>
-                      <path d="M0 0V18A18 18 0 0 1 -18 0Z" fill="#22a861"></path><path d="M0 0H-18A18 18 0 0 1 0 -18Z" fill="#3b82f6"></path>
-                      <circle r="18" fill="none" stroke="#fff" stroke-width="2.5"></circle>
-                    </g>
-                  </g>
-                </g>
-              </svg></div>
-      <div class="bd"><small><span>oxidpvp.net</span><b>Closed</b></small><h4>OXIDPVP</h4><p>43 games to play with friends in a browser. No downloads, no accounts.</p><span class="pill">2 to 10 players</span></div>
-    </div>
-    <div class="float r" id="fr">
-      <div class="art orbart"><i></i></div>
-      <div class="bd"><small><span>orbitcsno.xyz</span><b>Closed</b></small><h4>Orbit Casino</h4><p>The OXID Casino remaster. Play coins only, nothing real, ever.</p><span class="pill">balance: 0</span></div>
-    </div>
-  </section>
-
-  <section class="s" id="lobby">
-    <div class="sh rv"><p class="eyebrow">The last lobby</p><h2 class="h2">Someone opens a room.<br><span class="g">Here's what happens now.</span></h2></div>
-    <div class="panel dc rv" id="dc">
-      <div class="dc-top"><span class="hash">#</span>general<small>room K7QX2 · Quiz Battle</small><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 3.1a4 4 0 0 1 0 7.8M21 21v-2a4 4 0 0 0-3-3.9"/></svg></span></div>
-      <div class="dc-body" id="dcb"></div>
-      <div class="dc-typing" id="dct"></div>
-      <div class="dc-in" id="dci">Message #general</div>
-    </div>
-  </section>
-
-  <section class="s" id="games">
-    <div class="sh rv"><p class="eyebrow">Everything that was here</p><h2 class="h2">43 games.<br><span class="g">All of them closed.</span></h2><p class="sub">Hover one to light it up one last time.</p></div>
-    <div class="grid" id="grid">
-      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
-<defs><radialGradient id="cupBg" cx="80%" cy="50%" r="80%"><stop offset="0" stop-color="#3b2a0a"></stop><stop offset="1" stop-color="#0c0b11"></stop></radialGradient></defs>
-<rect width="320" height="180" fill="url(#cupBg)"></rect>
-<g fill="#181821" stroke="#fff" stroke-opacity=".14"><rect x="20" y="22" width="78" height="26" rx="7"></rect><rect x="20" y="56" width="78" height="26" rx="7"></rect><rect x="20" y="98" width="78" height="26" rx="7"></rect><rect x="20" y="132" width="78" height="26" rx="7"></rect>
-<rect x="124" y="39" width="78" height="26" rx="7"></rect><rect x="124" y="115" width="78" height="26" rx="7"></rect></g>
-<g fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2"><path d="M98 35h13v17h13M98 69h13v-17M98 111h13v17h13M98 145h13v-17M202 52h14v38h12M202 128h14v-38"></path></g>
-<g font-family="Geist, system-ui, sans-serif" font-weight="600" font-size="11" fill="#c9c9d6"><text x="30" y="39">Alex</text><text x="30" y="73" fill="#6b6b7b">Sam</text><text x="30" y="115" fill="#6b6b7b">Jo</text><text x="30" y="149">Riley</text><text x="134" y="56">Alex</text><text x="134" y="132">Riley</text></g>
-<g transform="translate(262 90)"><path d="M-22 -34h44v14a22 22 0 0 1-44 0z" fill="#facc15"></path><path d="M-22 -28h-10a10 10 0 0 0 10 16M22 -28h10a10 10 0 0 1-10 16" fill="none" stroke="#facc15" stroke-width="4"></path><rect x="-5" y="2" width="10" height="14" fill="#eab308"></rect><rect x="-16" y="16" width="32" height="8" rx="2" fill="#ca8a04"></rect><text y="-12" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="14" fill="#713f12">1</text></g>
-              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Tournament</h3><p>Run a knockout bracket for any 1v1 game with up to 8 friends. Each match opens in its own tab and the bracket fills itself in.</p></div></div>
-      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
-                <defs>
-                  <radialGradient id="lcBg" cx="50%" cy="70%" r="70%"><stop offset="0" stop-color="#3a1426"></stop><stop offset="1" stop-color="#0c0b11"></stop></radialGradient>
-                  <linearGradient id="lcR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f87171"></stop><stop offset="1" stop-color="#b91c1c"></stop></linearGradient>
-                  <linearGradient id="lcY" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fcd34d"></stop><stop offset="1" stop-color="#d97706"></stop></linearGradient>
-                  <linearGradient id="lcB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#60a5fa"></stop><stop offset="1" stop-color="#1d4ed8"></stop></linearGradient>
-                  <linearGradient id="lcK" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2a36"></stop><stop offset="1" stop-color="#111118"></stop></linearGradient>
-                </defs>
-                <rect width="320" height="180" fill="url(#lcBg)"></rect>
-                <g transform="translate(160 188)" font-family="Geist, system-ui, sans-serif" font-weight="800" text-anchor="middle" fill="#fff">
-                  <g transform="rotate(-24)"><rect x="-32" y="-132" width="64" height="94" rx="9" fill="url(#lcR)"></rect><rect x="-26" y="-126" width="52" height="82" rx="6" fill="none" stroke="#fff" stroke-opacity=".3"></rect><text y="-74" font-size="30">7</text></g>
-                  <g transform="rotate(-8)"><rect x="-32" y="-136" width="64" height="94" rx="9" fill="url(#lcY)"></rect><rect x="-26" y="-130" width="52" height="82" rx="6" fill="none" stroke="#fff" stroke-opacity=".3"></rect><text y="-78" font-size="26">+2</text></g>
-                  <g transform="rotate(8)"><rect x="-32" y="-136" width="64" height="94" rx="9" fill="url(#lcB)"></rect><rect x="-26" y="-130" width="52" height="82" rx="6" fill="none" stroke="#fff" stroke-opacity=".3"></rect><text y="-78" font-size="30">3</text></g>
-                  <g transform="rotate(24)">
-                    <rect x="-32" y="-132" width="64" height="94" rx="9" fill="url(#lcK)" stroke="#fff" stroke-opacity=".12"></rect>
-                    <g transform="translate(0 -85)">
-                      <path d="M0 0V-18A18 18 0 0 1 18 0Z" fill="#ef4444"></path><path d="M0 0H18A18 18 0 0 1 0 18Z" fill="#f5b41a"></path>
-                      <path d="M0 0V18A18 18 0 0 1 -18 0Z" fill="#22a861"></path><path d="M0 0H-18A18 18 0 0 1 0 -18Z" fill="#3b82f6"></path>
-                      <circle r="18" fill="none" stroke="#fff" stroke-width="2.5"></circle>
-                    </g>
-                  </g>
-                </g>
-              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Last Card</h3><p>An UNO-style card game. Match the color or number, stack skips and +4s on your friends, and call &quot;last card&quot; before someone catches you. Play free-for-all or 2v2 teams.</p></div></div>
-      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
-                <defs>
-                  <radialGradient id="tvBg" cx="30%" cy="30%" r="80%"><stop offset="0" stop-color="#2a1a52"></stop><stop offset="1" stop-color="#0c0b11"></stop></radialGradient>
-                  <linearGradient id="tvQ" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f9a8d4"></stop><stop offset="1" stop-color="#db2777"></stop></linearGradient>
-                </defs>
-                <rect width="320" height="180" fill="url(#tvBg)"></rect>
-                <rect x="34" y="28" width="150" height="72" rx="14" fill="#181821" stroke="#fff" stroke-opacity=".12"></rect>
-                <text x="109" y="80" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="48" fill="url(#tvQ)">?</text>
-                <g font-family="Geist Mono, monospace" font-weight="600" font-size="12" fill="#fff">
-                  <rect x="196" y="28" width="92" height="30" rx="9" fill="#181821" stroke="#ec4899"></rect><rect x="202" y="34" width="18" height="18" rx="5" fill="#ec4899"></rect><text x="211" y="47" text-anchor="middle">A</text>
-                  <rect x="196" y="66" width="92" height="30" rx="9" fill="#181821" stroke="#fff" stroke-opacity=".12"></rect><rect x="202" y="72" width="18" height="18" rx="5" fill="#ec4899"></rect><text x="211" y="85" text-anchor="middle">B</text>
-                  <rect x="196" y="104" width="92" height="30" rx="9" fill="rgba(34,197,94,.15)" stroke="#22c55e" stroke-width="2"></rect><rect x="202" y="110" width="18" height="18" rx="5" fill="#3b82f6"></rect><text x="211" y="123" text-anchor="middle">C</text>
-                  <rect x="196" y="142" width="92" height="30" rx="9" fill="#181821" stroke="#fff" stroke-opacity=".12"></rect><rect x="202" y="148" width="18" height="18" rx="5" fill="#f59e0b"></rect><text x="211" y="161" text-anchor="middle">D</text>
-                </g>
-                <g fill="#fff" fill-opacity=".14"><rect x="228" y="40" width="46" height="6" rx="3"></rect><rect x="228" y="78" width="38" height="6" rx="3"></rect><rect x="228" y="116" width="50" height="6" rx="3"></rect><rect x="228" y="154" width="34" height="6" rx="3"></rect></g>
-                <rect x="34" y="116" width="150" height="6" rx="3" fill="#181821"></rect><rect x="34" y="116" width="96" height="6" rx="3" fill="url(#tvQ)"></rect>
-                <g font-family="Geist, system-ui, sans-serif" font-size="11" font-weight="600" fill="#9c9cad"><text x="34" y="146">+912</text><text x="80" y="146" fill="#22c55e">correct</text></g>
-              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Quiz Battle</h3><p>Ten trivia questions, fifteen seconds each. Games, science, movies, sports and more. The faster you answer, the more points you get.</p></div></div>
-      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
-                <defs><radialGradient id="dgBg" cx="70%" cy="20%" r="90%"><stop offset="0" stop-color="#3b1a4f"></stop><stop offset="1" stop-color="#0c0b11"></stop></radialGradient></defs>
-                <rect width="320" height="180" fill="url(#dgBg)"></rect>
-                <rect x="34" y="26" width="170" height="128" rx="10" fill="#fff"></rect>
-                <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M70 128V92l34-26 34 26v36z" stroke="#111" stroke-width="4"></path>
-                  <path d="M96 128v-20h16v20" stroke="#ef4444" stroke-width="4"></path>
-                  <circle cx="170" cy="56" r="13" stroke="#f59e0b" stroke-width="4"></circle>
-                  <path d="M54 136h130" stroke="#22c55e" stroke-width="4"></path>
-                </g>
-                <g transform="translate(196 104) rotate(35)"><rect x="-6" y="-44" width="12" height="52" rx="2" fill="#facc15"></rect><path d="M-6 8h12l-6 12z" fill="#f5d0a9"></path><rect x="-6" y="-50" width="12" height="8" rx="2" fill="#f472b6"></rect></g>
-                <g font-family="Geist, system-ui, sans-serif" font-size="12" font-weight="600">
-                  <rect x="222" y="40" width="80" height="24" rx="12" fill="#181821" stroke="#fff" stroke-opacity=".12"></rect><text x="236" y="56" fill="#9c9cad">a barn?</text>
-                  <rect x="222" y="72" width="80" height="24" rx="12" fill="rgba(34,197,94,.18)" stroke="#22c55e"></rect><text x="234" y="88" fill="#86efac">house! ✓</text>
-                </g>
-              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Draw &amp; Guess</h3><p>One person draws a secret word and everyone else races to guess it. Faster guesses score more, and so does a good drawer.</p></div></div>
-      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
-                <defs>
-                  <radialGradient id="wbBg" cx="50%" cy="50%" r="70%"><stop offset="0" stop-color="#3a1a14"></stop><stop offset="1" stop-color="#0c0b11"></stop></radialGradient>
-                  <radialGradient id="wbBomb" cx="35%" cy="30%"><stop offset="0" stop-color="#4b4b5a"></stop><stop offset="1" stop-color="#111118"></stop></radialGradient>
-                  <filter id="wbGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter>
-                </defs>
-                <rect width="320" height="180" fill="url(#wbBg)"></rect>
-                <circle cx="150" cy="100" r="46" fill="url(#wbBomb)"></circle>
-                <rect x="140" y="46" width="20" height="14" rx="3" fill="#2a2a36"></rect>
-                <path d="M150 46c4-14 18-18 28-12" fill="none" stroke="#a8a29e" stroke-width="3" stroke-linecap="round"></path>
-                <circle cx="180" cy="33" r="9" fill="#facc15" filter="url(#wbGlow)"></circle><circle cx="180" cy="33" r="4" fill="#fff"></circle>
-                <rect x="112" y="88" width="76" height="30" rx="9" fill="#ec4899"></rect>
-                <text x="150" y="109" text-anchor="middle" font-family="Geist Mono, monospace" font-weight="600" font-size="18" fill="#fff" letter-spacing="3">ING</text>
-                <g font-family="Geist Mono, monospace" font-weight="600" font-size="13">
-                  <text x="224" y="72" fill="#facc15">SINGER</text>
-                  <text x="224" y="98" fill="#86efac">KING ✓</text>
-                  <text x="34" y="150" fill="#fca5a5">♥ ♥ ♡</text>
-                </g>
-              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Word Bomb</h3><p>The bomb goes around the circle. Type a real word containing the letters before it blows up in your hands. Last one standing wins.</p></div></div>
-      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
-                <defs>
-                  <radialGradient id="ldBg" cx="50%" cy="60%" r="70%"><stop offset="0" stop-color="#123325"></stop><stop offset="1" stop-color="#0b0b10"></stop></radialGradient>
-                  <linearGradient id="ldDie" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"></stop><stop offset="1" stop-color="#d4d4de"></stop></linearGradient>
-                  <linearGradient id="ldCup" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7c5bb8"></stop><stop offset="1" stop-color="#3b2566"></stop></linearGradient>
-                </defs>
-                <rect width="320" height="180" fill="url(#ldBg)"></rect>
-                <path d="M212 40h60l10 96h-80z" fill="url(#ldCup)"></path><rect x="198" y="132" width="88" height="10" rx="5" fill="#2a1a48"></rect>
-                <g transform="translate(58 92) rotate(-12)"><rect width="44" height="44" rx="9" fill="url(#ldDie)"></rect><g fill="#15151c"><circle cx="11" cy="11" r="4"></circle><circle cx="33" cy="33" r="4"></circle><circle cx="33" cy="11" r="4"></circle><circle cx="11" cy="33" r="4"></circle><circle cx="22" cy="22" r="4"></circle></g></g>
-                <g transform="translate(112 104) rotate(8)"><rect width="44" height="44" rx="9" fill="url(#ldDie)"></rect><g fill="#15151c"><circle cx="11" cy="11" r="4"></circle><circle cx="33" cy="33" r="4"></circle><circle cx="22" cy="22" r="4"></circle></g></g>
-                <g transform="translate(150 70) rotate(-4)"><rect width="44" height="44" rx="9" fill="url(#ldDie)"></rect><circle cx="22" cy="22" r="6" fill="#ec4899"></circle></g>
-                <rect x="34" y="28" width="104" height="30" rx="15" fill="#ec4899"></rect><text x="86" y="48" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="700" font-size="14" fill="#fff">4 × fives</text>
-              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Liar&#x27;s Dice</h3><p>Everyone hides their dice. Bid on what&#x27;s under all the cups, bluff your friends, and call &quot;Liar!&quot; at the right moment.</p></div></div>
-      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
-                <defs><radialGradient id="spBg" cx="40%" cy="40%" r="80%"><stop offset="0" stop-color="#2d1320"></stop><stop offset="1" stop-color="#0b0b10"></stop></radialGradient></defs>
-                <rect width="320" height="180" fill="url(#spBg)"></rect>
-                <g transform="translate(92 100)">
-                  <ellipse cx="0" cy="-30" rx="46" ry="9" fill="#1c1c26"></ellipse>
-                  <path d="M-28 -32c2-22 12-30 28-30s26 8 28 30z" fill="#1c1c26"></path>
-                  <rect x="-28" y="-40" width="56" height="7" fill="#f43f5e"></rect>
-                  <circle cx="-13" cy="-12" r="10" fill="none" stroke="#e5e7eb" stroke-width="3"></circle><circle cx="13" cy="-12" r="10" fill="none" stroke="#e5e7eb" stroke-width="3"></circle>
-                  <path d="M-3 -12h6" stroke="#e5e7eb" stroke-width="3"></path>
-                  <path d="M-34 60c0-34 14-46 34-46s34 12 34 46z" fill="#1c1c26"></path>
-                </g>
-                <g font-family="Geist, system-ui, sans-serif" font-size="11" font-weight="600">
-                  <rect x="176" y="30" width="112" height="28" rx="8" fill="#181821" stroke="#fff" stroke-opacity=".12"></rect><text x="190" y="48" fill="#9c9cad">🏖️ Beach</text>
-                  <rect x="176" y="66" width="112" height="28" rx="8" fill="#181821" stroke="#fff" stroke-opacity=".12"></rect><text x="190" y="84" fill="#9c9cad" text-decoration="line-through">🚀 Space Station</text>
-                  <rect x="176" y="102" width="112" height="28" rx="8" fill="rgba(244,63,94,.18)" stroke="#f43f5e"></rect><text x="190" y="120" fill="#fda4af">🏴‍☠️ Pirate Ship?</text>
-                </g>
-              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Spyfall</h3><p>Everyone knows the secret location except the spy. Ask sneaky questions, spot who&#x27;s bluffing, and vote them out.</p></div></div>
-      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
-                <rect width="320" height="180" fill="#0c0b11"></rect>
-                <g font-family="Geist, system-ui, sans-serif" font-size="9" font-weight="700" text-anchor="middle" letter-spacing=".5">
-                  <g fill="#23232e" stroke="#fff" stroke-opacity=".08">
-                    <rect x="28" y="24" width="48" height="30" rx="6"></rect><rect x="84" y="24" width="48" height="30" rx="6"></rect><rect x="188" y="24" width="48" height="30" rx="6"></rect>
-                    <rect x="28" y="62" width="48" height="30" rx="6"></rect><rect x="136" y="62" width="48" height="30" rx="6"></rect><rect x="244" y="62" width="48" height="30" rx="6"></rect>
-                    <rect x="84" y="100" width="48" height="30" rx="6"></rect><rect x="188" y="100" width="48" height="30" rx="6"></rect><rect x="244" y="100" width="48" height="30" rx="6"></rect>
-                    <rect x="28" y="138" width="48" height="30" rx="6"></rect><rect x="136" y="138" width="48" height="30" rx="6"></rect><rect x="188" y="138" width="48" height="30" rx="6"></rect>
-                  </g>
-                  <rect x="136" y="24" width="48" height="30" rx="6" fill="#ef4444"></rect><rect x="244" y="24" width="48" height="30" rx="6" fill="#3b82f6"></rect>
-                  <rect x="84" y="62" width="48" height="30" rx="6" fill="#3b82f6"></rect><rect x="188" y="62" width="48" height="30" rx="6" fill="#a8a29e"></rect>
-                  <rect x="28" y="100" width="48" height="30" rx="6" fill="#ef4444"></rect><rect x="136" y="100" width="48" height="30" rx="6" fill="#000" stroke="#f43f5e"></rect>
-                  <rect x="84" y="138" width="48" height="30" rx="6" fill="#ef4444"></rect><rect x="244" y="138" width="48" height="30" rx="6" fill="#3b82f6"></rect>
-                  <g fill="#e5e7eb"><text x="52" y="42">MOON</text><text x="108" y="42">KITE</text><text x="212" y="42">OWL</text><text x="52" y="80">JAM</text><text x="160" y="80">TANK</text><text x="268" y="80">WAND</text><text x="108" y="118">MAZE</text><text x="212" y="118">GEAR</text><text x="268" y="118">LAMP</text><text x="52" y="156">FROG</text><text x="160" y="156">CAPE</text><text x="212" y="156">TACO</text></g>
-                </g>
-              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Codewords</h3><p>Red vs Blue. Spymasters give one-word clues, teammates find their words, and nobody touches the assassin.</p></div></div>
-      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
-<defs><radialGradient id="mlBg" cx="30%" cy="25%" r="90%"><stop offset="0" stop-color="#3a1740"></stop><stop offset="1" stop-color="#0c0b11"></stop></radialGradient></defs>
-<rect width="320" height="180" fill="url(#mlBg)"></rect>
-<g font-family="Geist, system-ui, sans-serif" font-weight="700">
-<rect x="30" y="26" width="260" height="36" rx="12" fill="#181821" stroke="#fff" stroke-opacity=".12"></rect>
-<text x="160" y="50" text-anchor="middle" font-size="14" fill="#f5d0fe">Most likely to become famous?</text>
-</g>
-<g font-family="Geist, system-ui, sans-serif" font-size="12" font-weight="600">
-<circle cx="52" cy="92" r="12" fill="#ec4899"></circle><rect x="72" y="84" width="170" height="16" rx="8" fill="#ec4899"></rect><text x="252" y="97" fill="#fff">3</text>
-<circle cx="52" cy="122" r="12" fill="#ec4899"></circle><rect x="72" y="114" width="110" height="16" rx="8" fill="#ec4899"></rect><text x="192" y="127" fill="#fff">2</text>
-<circle cx="52" cy="152" r="12" fill="#3b82f6"></circle><rect x="72" y="144" width="52" height="16" rx="8" fill="#3b82f6"></rect><text x="134" y="157" fill="#fff">1</text>
-</g>
-              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Most Likely To</h3><p>Who&#x27;s most likely to become famous? Would you rather fly or be invisible? Everyone votes in secret, then the results come out.</p></div></div>
-      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
-<defs><radialGradient id="blBg" cx="30%" cy="25%" r="90%"><stop offset="0" stop-color="#123a3a"></stop><stop offset="1" stop-color="#0c0b11"></stop></radialGradient></defs>
-<rect width="320" height="180" fill="url(#blBg)"></rect>
-<rect x="30" y="24" width="260" height="42" rx="12" fill="#181821" stroke="#fff" stroke-opacity=".12"></rect>
-<g font-family="Geist, system-ui, sans-serif" font-size="13" font-weight="600" fill="#ccfbf1"><text x="44" y="50">A group of owls is called a</text><rect x="232" y="48" width="44" height="3" rx="1.5" fill="#2dd4bf"></rect></g>
-<g font-family="Geist, system-ui, sans-serif" font-size="12" font-weight="600">
-<rect x="30" y="80" width="124" height="30" rx="10" fill="#181821" stroke="#fff" stroke-opacity=".12"></rect><text x="92" y="100" text-anchor="middle" fill="#9c9cad">hoot</text>
-<rect x="166" y="80" width="124" height="30" rx="10" fill="rgba(34,197,94,.15)" stroke="#22c55e" stroke-width="2"></rect><text x="228" y="100" text-anchor="middle" fill="#86efac">parliament ✓</text>
-<rect x="30" y="120" width="124" height="30" rx="10" fill="#181821" stroke="#f43f5e"></rect><text x="92" y="140" text-anchor="middle" fill="#fda4af">flock · fooled 2</text>
-<rect x="166" y="120" width="124" height="30" rx="10" fill="#181821" stroke="#fff" stroke-opacity=".12"></rect><text x="228" y="140" text-anchor="middle" fill="#9c9cad">council</text>
-</g>
-              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Bluff</h3><p>Fill in a strange-but-true fact with a fake answer good enough to fool your friends, then try to spot the real one.</p></div></div>
-      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
-<defs><radialGradient id="hmBg" cx="30%" cy="25%" r="90%"><stop offset="0" stop-color="#2a2a14"></stop><stop offset="1" stop-color="#0c0b11"></stop></radialGradient></defs>
-<rect width="320" height="180" fill="url(#hmBg)"></rect>
-<g fill="none" stroke="#c7a36b" stroke-width="5" stroke-linecap="round"><path d="M34 152h70M54 152V28h56v18"></path></g>
-<g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><circle cx="110" cy="58" r="12"></circle><path d="M110 70v32M110 80l-14 12M110 80l14 12"></path></g>
-<g font-family="Geist Mono, monospace" font-weight="600" font-size="22" fill="#fff" text-anchor="middle">
-<text x="168" y="108">P</text><text x="194" y="108"></text><text x="220" y="108">Z</text><text x="246" y="108">Z</text><text x="272" y="108"></text>
-</g>
-<g fill="#fff" fill-opacity=".35"><rect x="158" y="116" width="20" height="3" rx="1.5"></rect><rect x="184" y="116" width="20" height="3" rx="1.5"></rect><rect x="210" y="116" width="20" height="3" rx="1.5"></rect><rect x="236" y="116" width="20" height="3" rx="1.5"></rect><rect x="262" y="116" width="20" height="3" rx="1.5"></rect></g>
-<g font-family="Geist Mono, monospace" font-size="11" font-weight="600"><text x="158" y="146" fill="#f43f5e">E  T  A</text><text x="214" y="146" fill="#22c55e">P  Z</text></g>
-              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Hangman</h3><p>Take turns guessing letters. Every hit scores and you go again, every miss grows the hangman. Solve it for the bonus.</p></div></div>
-      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
-<defs><radialGradient id="bgBg" cx="30%" cy="25%" r="90%"><stop offset="0" stop-color="#3a2710"></stop><stop offset="1" stop-color="#0c0b11"></stop></radialGradient></defs>
-<rect width="320" height="180" fill="url(#bgBg)"></rect>
-<g font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="14" fill="#fcd34d" text-anchor="middle"><text x="162" y="26">B</text><text x="190" y="26">I</text><text x="218" y="26">N</text><text x="246" y="26">G</text><text x="274" y="26">O</text></g>
-<g font-family="Geist Mono, monospace" font-size="10" font-weight="600"><rect x="150" y="34" width="24" height="24" rx="6" fill="#181821" stroke="#fff" stroke-opacity=".1"></rect><text x="162" y="50" text-anchor="middle" fill="#c9c9d6">3</text><rect x="178" y="34" width="24" height="24" rx="6" fill="#181821" stroke="#fff" stroke-opacity=".1"></rect><text x="190" y="50" text-anchor="middle" fill="#c9c9d6">22</text><rect x="206" y="34" width="24" height="24" rx="6" fill="#181821" stroke="#fff" stroke-opacity=".1"></rect><text x="218" y="50" text-anchor="middle" fill="#c9c9d6">41</text><rect x="234" y="34" width="24" height="24" rx="6" fill="#181821" stroke="#fff" stroke-opacity=".1"></rect><text x="246" y="50" text-anchor="middle" fill="#c9c9d6">54</text><rect x="262" y="34" width="24" height="24" rx="6" fill="#181821" stroke="#fff" stroke-opacity=".1"></rect><text x="274" y="50" text-anchor="middle" fill="#c9c9d6">70</text><rect x="150" y="62" width="24" height="24" rx="6" fill="#181821" stroke="#fff" stroke-opacity=".1"></rect><text x="162" y="78" text-anchor="middle" fill="#c9c9d6">11</text><rect x="178" y="62" width="24" height="24" rx="6" fill="#181821" stroke="#fff" stroke-opacity=".1"></rect><text x="190" y="78" text-anchor="middle" fill="#c9c9d6">17</text><rect x="206" y="62" width="24" height="24" rx="6" fill="#181821" stroke="#fff" stroke-opacity=".1"></rect><text x="218" y="78" text-anchor="middle" fill="#c9c9d6">33</text><rect x="234" y="62" width="24" height="24" rx="6" fill="#181821" stroke="#fff" stroke-opacity=".1"></rect><text x="246" y="78" text-anchor="middle" fill="#c9c9d6">49</text><rect x="262" y="62" width="24" height="24" rx="6" fill="#181821" stroke="#fff" stroke-opacity=".1"></rect><text x="274" y="78" text-anchor="middle" fill="#c9c9d6">66</text><rect x="150" y="90" width="24" height="24" rx="6" fill="#f59e0b" stroke="#fff" stroke-opacity=".1"></rect><text x="162" y="106" text-anchor="middle" fill="#1a1204">8</text><rect x="178" y="90" width="24" height="24" rx="6" fill="#f59e0b" stroke="#fff" stroke-opacity=".1"></rect><text x="190" y="106" text-anchor="middle" fill="#1a1204">29</text><rect x="206" y="90" width="24" height="24" rx="6" fill="#f59e0b" stroke="#fff" stroke-opacity=".1"></rect><text x="218" y="106" text-anchor="middle" fill="#1a1204">★</text><rect x="234" y="90" width="24" height="24" rx="6" fill="#f59e0b" stroke="#fff" stroke-opacity=".1"></rect><text x="246" y="106" text-anchor="middle" fill="#1a1204">58</text><rect x="262" y="90" width="24" height="24" rx="6" fill="#f59e0b" stroke="#fff" stroke-opacity=".1"></rect><text x="274" y="106" text-anchor="middle" fill="#1a1204">63</text><rect x="150" y="118" width="24" height="24" rx="6" fill="#181821" stroke="#fff" stroke-opacity=".1"></rect><text x="162" y="134" text-anchor="middle" fill="#c9c9d6">14</text><rect x="178" y="118" width="24" height="24" rx="6" fill="#181821" stroke="#fff" stroke-opacity=".1"></rect><text x="190" y="134" text-anchor="middle" fill="#c9c9d6">25</text><rect x="206" y="118" width="24" height="24" rx="6" fill="#181821" stroke="#fff" stroke-opacity=".1"></rect><text x="218" y="134" text-anchor="middle" fill="#c9c9d6">38</text><rect x="234" y="118" width="24" height="24" rx="6" fill="#181821" stroke="#fff" stroke-opacity=".1"></rect><text x="246" y="134" text-anchor="middle" fill="#c9c9d6">46</text><rect x="262" y="118" width="24" height="24" rx="6" fill="#181821" stroke="#fff" stroke-opacity=".1"></rect><text x="274" y="134" text-anchor="middle" fill="#c9c9d6">72</text><rect x="150" y="146" width="24" height="24" rx="6" fill="#181821" stroke="#fff" stroke-opacity=".1"></rect><text x="162" y="162" text-anchor="middle" fill="#c9c9d6">1</text><rect x="178" y="146" width="24" height="24" rx="6" fill="#181821" stroke="#fff" stroke-opacity=".1"></rect><text x="190" y="162" text-anchor="middle" fill="#c9c9d6">19</text><rect x="206" y="146" width="24" height="24" rx="6" fill="#181821" stroke="#fff" stroke-opacity=".1"></rect><text x="218" y="162" text-anchor="middle" fill="#c9c9d6">44</text><rect x="234" y="146" width="24" height="24" rx="6" fill="#181821" stroke="#fff" stroke-opacity=".1"></rect><text x="246" y="162" text-anchor="middle" fill="#c9c9d6">60</text><rect x="262" y="146" width="24" height="24" rx="6" fill="#181821" stroke="#fff" stroke-opacity=".1"></rect><text x="274" y="162" text-anchor="middle" fill="#c9c9d6">68</text></g>
-<circle cx="76" cy="84" r="40" fill="#fff"></circle><circle cx="76" cy="84" r="28" fill="none" stroke="#f59e0b" stroke-width="4"></circle>
-<text x="76" y="92" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="22" fill="#111">G58</text>
-<rect x="30" y="140" width="92" height="26" rx="13" fill="#f59e0b"></rect><text x="76" y="158" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="13" fill="#1a1204">BINGO!</text>
-              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Bingo</h3><p>Classic 75-ball bingo with a live caller. Mark your card and smash BINGO first. The host checks every claim, so no cheating.</p></div></div>
-      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
-<defs><radialGradient id="wlBg" cx="50%" cy="100%" r="90%"><stop offset="0" stop-color="#2a1f52"></stop><stop offset="1" stop-color="#0c0b11"></stop></radialGradient>
-<linearGradient id="wlArc" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#60a5fa"></stop><stop offset=".5" stop-color="#ec4899"></stop><stop offset="1" stop-color="#f472b6"></stop></linearGradient></defs>
-<rect width="320" height="180" fill="url(#wlBg)"></rect>
-<path d="M50 160A110 110 0 0 1 270 160" fill="none" stroke="url(#wlArc)" stroke-width="34" stroke-opacity=".45"></path>
-<path d="M186 58A110 110 0 0 1 222 76L205 104A78 78 0 0 0 180 92Z" fill="#facc15" fill-opacity=".85"></path>
-<path d="M160 160L204 72" stroke="#fff" stroke-width="5" stroke-linecap="round"></path><circle cx="160" cy="160" r="10" fill="#fff"></circle>
-<g font-family="Geist, system-ui, sans-serif" font-weight="700" font-size="13"><text x="34" y="176" fill="#93c5fd">COLD</text><text x="252" y="176" fill="#f9a8d4">HOT</text></g>
-<rect x="104" y="14" width="112" height="28" rx="14" fill="#181821" stroke="#fff" stroke-opacity=".14"></rect><text x="160" y="33" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="700" font-size="13" fill="#fff">“lukewarm tea”</text>
-              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Wavelength</h3><p>One psychic sees a secret spot on a scale like Cold to Hot and gives a clue. Everyone slides to where they think it is.</p></div></div>
-      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
-<defs><radialGradient id="imBg" cx="50%" cy="30%" r="90%"><stop offset="0" stop-color="#3f1422"></stop><stop offset="1" stop-color="#0c0b11"></stop></radialGradient></defs>
-<rect width="320" height="180" fill="url(#imBg)"></rect>
-<g font-family="Geist, system-ui, sans-serif" font-weight="700" font-size="12">
-<rect x="26" y="30" width="80" height="104" rx="12" fill="#181821" stroke="#fff" stroke-opacity=".14"></rect><text x="66" y="88" text-anchor="middle" fill="#fff" font-size="15">Pizza</text>
-<rect x="120" y="22" width="80" height="112" rx="12" fill="#2a0f18" stroke="#f43f5e" stroke-width="2"></rect><text x="160" y="92" text-anchor="middle" fill="#fda4af" font-size="40">?</text>
-<rect x="214" y="30" width="80" height="104" rx="12" fill="#181821" stroke="#fff" stroke-opacity=".14"></rect><text x="254" y="88" text-anchor="middle" fill="#fff" font-size="15">Pizza</text>
-<rect x="38" y="146" width="56" height="22" rx="11" fill="#181821" stroke="#fff" stroke-opacity=".14"></rect><text x="66" y="161" text-anchor="middle" fill="#c9c9d6">cheesy</text>
-<rect x="132" y="146" width="56" height="22" rx="11" fill="#181821" stroke="#f43f5e"></rect><text x="160" y="161" text-anchor="middle" fill="#fda4af">round?</text>
-<rect x="226" y="146" width="56" height="22" rx="11" fill="#181821" stroke="#fff" stroke-opacity=".14"></rect><text x="254" y="161" text-anchor="middle" fill="#c9c9d6">slice</text>
-</g>
-              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Imposter</h3><p>Everyone knows the secret word except one faker. Give one-word clues, then vote out who&#x27;s bluffing.</p></div></div>
-      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
-<defs><radialGradient id="tpBg" cx="50%" cy="20%" r="90%"><stop offset="0" stop-color="#16324a"></stop><stop offset="1" stop-color="#0c0b11"></stop></radialGradient></defs>
-<rect width="320" height="180" fill="url(#tpBg)"></rect>
-<g font-family="Geist, system-ui, sans-serif" font-weight="700" font-size="11">
-<rect x="18" y="58" width="82" height="40" rx="10" fill="#181821" stroke="#fff" stroke-opacity=".14"></rect><text x="59" y="75" text-anchor="middle" fill="#fff">a cat eating</text><text x="59" y="89" text-anchor="middle" fill="#fff">spaghetti</text>
-<rect x="118" y="40" width="84" height="76" rx="10" fill="#fff"></rect>
-<g fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round"><circle cx="150" cy="80" r="16"></circle><path d="M138 68l-4-10 10 6M162 68l4-10-10 6"></path><path d="M168 86c8 4 12-6 20 0s10 10 6 14" stroke="#f97316"></path></g>
-<rect x="220" y="58" width="82" height="40" rx="10" fill="#181821" stroke="#38bdf8"></rect><text x="261" y="75" text-anchor="middle" fill="#7dd3fc">sad octopus</text><text x="261" y="89" text-anchor="middle" fill="#7dd3fc">in a hot tub?</text>
-</g>
-<g fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="3 5"><path d="M100 78h16"></path><path d="M204 78h14"></path></g>
-<g fill="#fff" fill-opacity=".5"><path d="M114 74l6 4-6 4z"></path><path d="M216 74l6 4-6 4z"></path></g>
-<text x="160" y="150" text-anchor="middle" font-family="Geist Mono, monospace" font-size="11" fill="#9c9cad">write → draw → guess → draw…</text>
-              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Telephone</h3><p>Write a prompt, draw what you&#x27;re handed, describe what you see. Then watch every chain get hilariously lost.</p></div></div>
-      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
-<rect width="320" height="180" fill="#0c0b11"></rect>
-<ellipse cx="160" cy="98" rx="150" ry="70" fill="#3a2616"></ellipse><ellipse cx="160" cy="98" rx="140" ry="61" fill="#15613a"></ellipse>
-<g font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="16" text-anchor="middle">
-<g transform="translate(78 70)"><rect width="30" height="42" rx="4" fill="#fafafa"></rect><text x="15" y="19" fill="#dc2626">A</text><text x="15" y="36" fill="#dc2626">♥</text></g>
-<g transform="translate(114 70)"><rect width="30" height="42" rx="4" fill="#fafafa"></rect><text x="15" y="19" fill="#111">K</text><text x="15" y="36" fill="#111">♠</text></g>
-<g transform="translate(150 70)"><rect width="30" height="42" rx="4" fill="#fafafa"></rect><text x="15" y="19" fill="#dc2626">Q</text><text x="15" y="36" fill="#dc2626">♦</text></g>
-<g transform="translate(186 70)"><rect width="30" height="42" rx="4" fill="#fafafa"></rect><text x="15" y="19" fill="#111">J</text><text x="15" y="36" fill="#111">♣</text></g>
-<g transform="translate(222 70)"><rect width="30" height="42" rx="4" fill="#fafafa"></rect><text x="15" y="19" fill="#dc2626">10</text><text x="15" y="36" fill="#dc2626">♥</text></g>
-</g>
-<g><ellipse cx="136" cy="136" rx="14" ry="5" fill="#b91c1c"></ellipse><rect x="122" y="126" width="28" height="10" fill="#dc2626"></rect><ellipse cx="136" cy="126" rx="14" ry="5" fill="#ef4444" stroke="#fff" stroke-dasharray="3 3"></ellipse>
-<ellipse cx="170" cy="138" rx="14" ry="5" fill="#1d4ed8"></ellipse><rect x="156" y="124" width="28" height="14" fill="#2563eb"></rect><ellipse cx="170" cy="124" rx="14" ry="5" fill="#3b82f6" stroke="#fff" stroke-dasharray="3 3"></ellipse>
-<ellipse cx="202" cy="138" rx="14" ry="5" fill="#a16207"></ellipse><rect x="188" y="130" width="28" height="8" fill="#ca8a04"></rect><ellipse cx="202" cy="130" rx="14" ry="5" fill="#facc15" stroke="#fff" stroke-dasharray="3 3"></ellipse></g>
-<text x="160" y="56" text-anchor="middle" font-family="Geist Mono, monospace" font-weight="600" font-size="12" fill="#fde68a">POT 1,240</text>
-              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Poker</h3><p>Texas Hold&#x27;em with play chips. Bluff, raise, go all in. Last player with chips wins, and nobody loses real money.</p></div></div>
-      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
-<defs><radialGradient id="whBg" cx="50%" cy="40%" r="80%"><stop offset="0" stop-color="#3b2f1a"></stop><stop offset="1" stop-color="#0c0b11"></stop></radialGradient></defs>
-<rect width="320" height="180" fill="url(#whBg)"></rect>
-<rect x="92" y="18" width="32" height="32" rx="7" fill="#efe7d6"></rect>
-<text x="108" y="40" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="16" fill="#1c1917">T</text>
-<rect x="128" y="18" width="32" height="32" rx="7" fill="#ec4899"></rect>
-<text x="144" y="40" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="16" fill="#fff">R</text>
-<rect x="164" y="18" width="32" height="32" rx="7" fill="#efe7d6"></rect>
-<text x="180" y="40" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="16" fill="#1c1917">A</text>
-<rect x="200" y="18" width="32" height="32" rx="7" fill="#efe7d6"></rect>
-<text x="216" y="40" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="16" fill="#1c1917">E</text>
-<rect x="92" y="54" width="32" height="32" rx="7" fill="#efe7d6"></rect>
-<text x="108" y="76" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="16" fill="#1c1917">S</text>
-<rect x="128" y="54" width="32" height="32" rx="7" fill="#ec4899"></rect>
-<text x="144" y="76" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="16" fill="#fff">N</text>
-<rect x="164" y="54" width="32" height="32" rx="7" fill="#ec4899"></rect>
-<text x="180" y="76" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="16" fill="#fff">O</text>
-<rect x="200" y="54" width="32" height="32" rx="7" fill="#efe7d6"></rect>
-<text x="216" y="76" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="16" fill="#1c1917">I</text>
-<rect x="92" y="90" width="32" height="32" rx="7" fill="#efe7d6"></rect>
-<text x="108" y="112" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="16" fill="#1c1917">L</text>
-<rect x="128" y="90" width="32" height="32" rx="7" fill="#efe7d6"></rect>
-<text x="144" y="112" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="16" fill="#1c1917">C</text>
-<rect x="164" y="90" width="32" height="32" rx="7" fill="#ec4899"></rect>
-<text x="180" y="112" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="16" fill="#fff">H</text>
-<rect x="200" y="90" width="32" height="32" rx="7" fill="#efe7d6"></rect>
-<text x="216" y="112" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="16" fill="#1c1917">P</text>
-<rect x="92" y="126" width="32" height="32" rx="7" fill="#efe7d6"></rect>
-<text x="108" y="148" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="16" fill="#1c1917">D</text>
-<rect x="128" y="126" width="32" height="32" rx="7" fill="#efe7d6"></rect>
-<text x="144" y="148" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="16" fill="#1c1917">U</text>
-<rect x="164" y="126" width="32" height="32" rx="7" fill="#efe7d6"></rect>
-<text x="180" y="148" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="16" fill="#1c1917">G</text>
-<rect x="200" y="126" width="32" height="32" rx="7" fill="#efe7d6"></rect>
-<text x="216" y="148" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="16" fill="#1c1917">M</text>
-<path d="M144 34L144 70L180 70L180 106" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".7"></path>
-<g font-family="Geist Mono, monospace" font-weight="700" font-size="11"><rect x="246" y="30" width="54" height="20" rx="6" fill="#181821"></rect><text x="273" y="44" text-anchor="middle" fill="#f9a8d4">RACE</text><rect x="246" y="58" width="54" height="20" rx="6" fill="#181821"></rect><text x="273" y="72" text-anchor="middle" fill="#9c9cad">SNAIL</text><rect x="246" y="86" width="54" height="20" rx="6" fill="#181821"></rect><text x="273" y="100" text-anchor="middle" fill="#9c9cad" text-decoration="line-through">TRAP</text></g>
-              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Word Hunt</h3><p>Race to find words in a 4×4 letter grid by dragging across tiles. Long words score big, and words someone else also found don&#x27;t count.</p></div></div>
-      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
-<defs><radialGradient id="ctBg" cx="30%" cy="30%" r="90%"><stop offset="0" stop-color="#1e3a5f"></stop><stop offset="1" stop-color="#0c0b11"></stop></radialGradient></defs>
-<rect width="320" height="180" fill="url(#ctBg)"></rect>
-<rect x="24" y="44" width="72" height="72" rx="18" fill="#ec4899"></rect><text x="60" y="96" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="44" fill="#fff">B</text>
-<g font-family="Geist, system-ui, sans-serif" font-size="11" font-weight="600">
-<text x="116" y="36" fill="#9c9cad">A fruit</text><rect x="116" y="42" width="180" height="22" rx="7" fill="#181821" stroke="#22c55e"></rect><text x="126" y="57" fill="#fff">Banana</text><text x="282" y="57" text-anchor="end" fill="#22c55e">+1</text>
-<text x="116" y="84" fill="#9c9cad">An animal</text><rect x="116" y="90" width="180" height="22" rx="7" fill="#181821" stroke="#fff" stroke-opacity=".14"></rect><text x="126" y="105" fill="#6b6b7b" text-decoration="line-through">Bear</text><text x="282" y="105" text-anchor="end" fill="#6b6b7b">same</text>
-<text x="116" y="132" fill="#9c9cad">Something cold</text><rect x="116" y="138" width="180" height="22" rx="7" fill="#181821" stroke="#22c55e"></rect><text x="126" y="153" fill="#fff">Blizzard</text><text x="282" y="153" text-anchor="end" fill="#22c55e">+1</text>
-</g>
-              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Categories</h3><p>One letter, six categories, 90 seconds. Only answers nobody else wrote score, and the table votes out the cheeky ones.</p></div></div>
-      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
-<defs><radialGradient id="emBg" cx="50%" cy="30%" r="90%"><stop offset="0" stop-color="#4a1d5e"></stop><stop offset="1" stop-color="#0c0b11"></stop></radialGradient></defs>
-<rect width="320" height="180" fill="url(#emBg)"></rect>
-<text x="160" y="92" text-anchor="middle" font-size="54">🦁👑</text>
-<text x="160" y="132" text-anchor="middle" font-family="Geist Mono, monospace" font-weight="700" font-size="16" letter-spacing="4" fill="#c9c9d6">T__ L__N K_NG</text>
-<rect x="110" y="146" width="100" height="22" rx="11" fill="rgba(34,197,94,.18)" stroke="#22c55e"></rect><text x="160" y="161" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="700" font-size="11" fill="#86efac">+150 got it!</text>
-              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Emoji Guess</h3><p>Movies, shows, games and sayings spelled out in emojis. Guess fast before the letter hints give it away.</p></div></div>
-      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
-<defs><radialGradient id="czBg" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#3a0d24"></stop><stop offset="1" stop-color="#050205"></stop></radialGradient></defs>
-<rect width="320" height="180" fill="url(#czBg)"></rect>
-<g transform="translate(118 44) rotate(-18)"><rect width="56" height="84" rx="8" fill="#e5484d"></rect><rect x="6" y="6" width="44" height="72" rx="22" fill="#fff" fill-opacity=".18"></rect><text x="28" y="54" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="26" fill="#fff">7</text></g>
-<g transform="translate(142 40)"><rect width="56" height="84" rx="8" fill="#111"></rect><rect x="2" y="2" width="52" height="80" rx="7" fill="none" stroke="#ff2e93" stroke-width="2"></rect><text x="28" y="54" text-anchor="middle" font-size="30">🌪</text></g>
-<g transform="translate(168 46) rotate(18)"><rect width="56" height="84" rx="8" fill="#3e8bff"></rect><rect x="6" y="6" width="44" height="72" rx="22" fill="#fff" fill-opacity=".18"></rect><text x="28" y="54" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="24" fill="#fff">+4</text></g>
-<text x="160" y="160" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="14" fill="#ff6fb5" letter-spacing="2">CHAOS RULES</text>
-              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Crazy Cards</h3><p>Last Card with chaos rules. Stack +2s and +4s, a 7 swaps hands, a 0 passes every hand along, and Tornado cards shuffle everyone&#x27;s cards.</p></div></div>
-      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
-<rect width="320" height="180" fill="#070407"></rect>
-<rect x="18" y="30" width="130" height="110" rx="16" fill="#ff2e93" fill-opacity=".25" stroke="#ff2e93" stroke-width="2"></rect>
-<rect x="172" y="30" width="130" height="110" rx="16" fill="#38bdf8" fill-opacity=".2" stroke="#38bdf8" stroke-width="2"></rect>
-<text x="83" y="80" text-anchor="middle" font-size="34">🐉</text><text x="237" y="80" text-anchor="middle" font-size="34">🦄</text>
-<text x="83" y="118" text-anchor="middle" font-family="Geist Mono, monospace" font-weight="800" font-size="20" fill="#fff">62%</text>
-<text x="237" y="118" text-anchor="middle" font-family="Geist Mono, monospace" font-weight="800" font-size="20" fill="#fff">38%</text>
-<text x="160" y="92" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="13" fill="#6b5b67">OR</text>
-              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Would You Rather</h3><p>Pick a side in secret, then see who agrees with you. Side with the crowd to score. Add your own questions too.</p></div></div>
-      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
-<defs><radialGradient id="mfBg" cx="50%" cy="0%" r="100%"><stop offset="0" stop-color="#1e2a5e"></stop><stop offset="1" stop-color="#05050c"></stop></radialGradient></defs>
-<rect width="320" height="180" fill="url(#mfBg)"></rect>
-<circle cx="262" cy="36" r="18" fill="#fef3c7"></circle><circle cx="270" cy="30" r="16" fill="#131a3d"></circle>
-<g fill="#fff" fill-opacity=".6"><circle cx="40" cy="24" r="1.5"></circle><circle cx="90" cy="40" r="1"></circle><circle cx="200" cy="18" r="1.2"></circle><circle cx="150" cy="30" r="1"></circle></g>
-<path d="M0 150L30 150L30 118L52 104L74 118L74 150L100 150L100 96L128 96L128 150L150 150L150 120L170 108L190 120L190 150L220 150L220 110L250 110L250 150L320 150L320 180L0 180Z" fill="#0b0f22"></path>
-<g fill="#facc15" fill-opacity=".8"><rect x="42" y="124" width="8" height="8"></rect><rect x="108" y="108" width="8" height="8"></rect><rect x="230" y="120" width="8" height="8"></rect></g>
-<g font-family="Geist, system-ui, sans-serif" font-weight="700" font-size="11">
-<rect x="20" y="56" width="74" height="24" rx="12" fill="rgba(244,63,94,.2)" stroke="#f43f5e"></rect><text x="57" y="72" text-anchor="middle" fill="#fda4af">🔪 Mafia</text>
-<rect x="104" y="56" width="80" height="24" rx="12" fill="rgba(34,197,94,.16)" stroke="#22c55e"></rect><text x="144" y="72" text-anchor="middle" fill="#86efac">🩺 Doctor</text>
-<rect x="194" y="56" width="96" height="24" rx="12" fill="rgba(59,130,246,.16)" stroke="#3b82f6"></rect><text x="242" y="72" text-anchor="middle" fill="#93c5fd">🔎 Detective</text>
-</g>
-              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Mafia</h3><p>Secret roles, night kills and day votes. Talk it out in chat and find the Mafia before they take over the town.</p></div></div>
-      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
-<rect width="320" height="180" fill="#05060a"></rect>
-<rect x="30" y="30" width="170" height="110" fill="#2a3140"></rect><rect x="200" y="70" width="70" height="36" fill="#232936"></rect><rect x="270" y="40" width="40" height="100" fill="#2a3140"></rect>
-<defs><radialGradient id="cmV" cx="115" cy="88" r="120" gradientUnits="userSpaceOnUse"><stop offset=".55" stop-color="#000" stop-opacity="0"></stop><stop offset="1" stop-color="#000" stop-opacity=".9"></stop></radialGradient></defs>
-<g transform="translate(90 92)"><rect x="-14" y="-16" width="28" height="32" rx="12" fill="#3b82f6"></rect><rect x="-19" y="-4" width="7" height="13" rx="2" fill="#3b82f6"></rect><rect x="-2" y="-12" width="17" height="10" rx="5" fill="#9ad8ff"></rect></g>
-<g transform="translate(150 80) scale(-1 1)"><rect x="-14" y="-16" width="28" height="32" rx="12" fill="#ef4444"></rect><rect x="-19" y="-4" width="7" height="13" rx="2" fill="#ef4444"></rect><rect x="-2" y="-12" width="17" height="10" rx="5" fill="#9ad8ff"></rect></g>
-<g transform="translate(128 118)"><ellipse cx="0" cy="6" rx="14" ry="8" fill="#22c55e"></ellipse><rect x="-3" y="-8" width="6" height="12" fill="#e5e7eb"></rect></g>
-<circle cx="60" cy="56" r="10" fill="#7f1d1d"></circle><circle cx="60" cy="54" r="7" fill="#ef4444"></circle>
-<rect x="0" y="0" width="320" height="180" fill="url(#cmV)"></rect>
-<rect x="206" y="12" width="102" height="12" rx="6" fill="#181821" stroke="#fff" stroke-opacity=".2"></rect><rect x="206" y="12" width="60" height="12" rx="6" fill="#22c55e"></rect>
-<text x="16" y="166" font-family="Geist Mono, monospace" font-weight="800" font-size="11" fill="#fda4af">IMPOSTOR AMONG YOU</text>
-              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Crewmates</h3><p>Do tasks around the ship while a hidden impostor hunts the crew. Report bodies, call emergency meetings and vote them out.</p></div></div>
-      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
-                <rect width="320" height="180" fill="#0b0b10"></rect>
-                <g>
-                  <rect x="30" y="26" width="260" height="22" rx="8" fill="#181821"></rect><rect x="30" y="26" width="210" height="22" rx="8" fill="rgba(34,197,94,.3)"></rect><circle cx="240" cy="37" r="9" fill="#22c55e"></circle>
-                  <rect x="30" y="56" width="260" height="22" rx="8" fill="#181821"></rect><rect x="30" y="56" width="150" height="22" rx="8" fill="rgba(236, 72, 153,.35)"></rect><circle cx="180" cy="67" r="9" fill="#ec4899"></circle>
-                  <rect x="30" y="86" width="260" height="22" rx="8" fill="#181821"></rect><rect x="30" y="86" width="96" height="22" rx="8" fill="rgba(244,114,182,.3)"></rect><circle cx="126" cy="97" r="9" fill="#f472b6"></circle>
-                </g>
-                <g fill="#23232e" stroke="#fff" stroke-opacity=".1">
-                  <rect x="40" y="124" width="24" height="20" rx="4"></rect><rect x="68" y="124" width="24" height="20" rx="4"></rect><rect x="96" y="124" width="24" height="20" rx="4"></rect><rect x="124" y="124" width="24" height="20" rx="4" fill="#ec4899"></rect><rect x="152" y="124" width="24" height="20" rx="4"></rect><rect x="180" y="124" width="24" height="20" rx="4"></rect><rect x="208" y="124" width="24" height="20" rx="4"></rect><rect x="236" y="124" width="24" height="20" rx="4"></rect>
-                  <rect x="54" y="148" width="24" height="20" rx="4"></rect><rect x="82" y="148" width="130" height="20" rx="4"></rect><rect x="216" y="148" width="24" height="20" rx="4"></rect>
-                </g>
-                <text x="258" y="102" font-family="Geist Mono, monospace" font-size="11" fill="#9c9cad" text-anchor="end">87 wpm</text>
-              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Type Race</h3><p>Everyone types the same passage at the same time. Watch the progress bars race, and see who has the fastest fingers.</p></div></div>
-      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
-<rect width="320" height="180" fill="#0a0a0f"></rect>
-<rect x="0" y="0" width="320" height="180" fill="#ef4444" fill-opacity=".16"></rect>
-<rect x="40" y="26" width="240" height="128" fill="#0a0a0f" stroke="#f87171" stroke-width="3"></rect>
-<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="10">
-<path d="M70 60H130V90" stroke="#ff5b3a"></path><path d="M250 120H190V80" stroke="#4d8dff"></path><path d="M110 130H160" stroke="#22c55e"></path>
-<path d="M230 50V70H200" stroke="#facc15"></path><path d="M60 110V135" stroke="#ec4899"></path><path d="M160 45H180" stroke="#a855f7"></path>
-</g>
-<g fill="#f472b6"><circle cx="100" cy="100" r="5"></circle><circle cx="215" cy="100" r="5"></circle><circle cx="150" cy="70" r="5"></circle></g>
-<text x="160" y="18" text-anchor="middle" font-family="Geist Mono, monospace" font-weight="600" font-size="11" fill="#fca5a5">ZONE CLOSING IN 3</text>
-              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Snake Royale</h3><p>Up to 8 snakes in one arena while the danger zone closes in. Stay inside, cut people off, be the last one left.</p></div></div>
-      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
-                <defs><radialGradient id="rpBg" cx="50%" cy="50%" r="70%"><stop offset="0" stop-color="#1f1a3d"></stop><stop offset="1" stop-color="#0b0b10"></stop></radialGradient></defs>
-                <rect width="320" height="180" fill="url(#rpBg)"></rect>
-                <g fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="2"><path d="M40 40h40v30h30M40 100h40v-30M40 140h40v-20h30v-50M110 70h40v30h40"></path></g>
-                <g font-size="40" text-anchor="middle" font-family="Apple Color Emoji, Segoe UI Emoji, Noto Color Emoji, sans-serif">
-                  <text x="200" y="80">🪨</text><text x="248" y="120">📄</text><text x="196" y="150">✂️</text>
-                </g>
-                <text x="262" y="56" font-size="28" text-anchor="middle">🏆</text>
-              </svg><span class="tg">Closed</span></div><div class="bd"><h3>RPS Tournament</h3><p>A knockout Rock Paper Scissors bracket. Best of 3 each match, everyone throws at once, and one person takes the trophy.</p></div></div>
-      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
-                <defs>
-                  <pattern id="snGrid" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#fff" fill-opacity=".03"></rect><rect x="10" y="10" width="10" height="10" fill="#fff" fill-opacity=".03"></rect></pattern>
-                  <filter id="snGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"></feGaussianBlur></filter>
-                </defs>
-                <rect width="320" height="180" fill="#0a0a0f"></rect><rect width="320" height="180" fill="url(#snGrid)"></rect>
-                <g fill="#ff5b3a"><rect x="42" y="102" width="16" height="16" rx="4"></rect><rect x="62" y="102" width="16" height="16" rx="4"></rect><rect x="82" y="102" width="16" height="16" rx="4"></rect><rect x="82" y="82" width="16" height="16" rx="4"></rect><rect x="82" y="62" width="16" height="16" rx="4"></rect><rect x="102" y="62" width="18" height="18" rx="5"></rect></g>
-                <g fill="#4d8dff"><rect x="222" y="42" width="16" height="16" rx="4"></rect><rect x="222" y="62" width="16" height="16" rx="4"></rect><rect x="222" y="82" width="16" height="16" rx="4"></rect><rect x="202" y="82" width="16" height="16" rx="4"></rect><rect x="180" y="82" width="18" height="18" rx="5"></rect></g>
-                <g fill="#22c55e"><rect x="142" y="142" width="16" height="16" rx="4"></rect><rect x="162" y="142" width="16" height="16" rx="4"></rect><rect x="182" y="142" width="16" height="16" rx="4"></rect><rect x="202" y="140" width="18" height="18" rx="5"></rect></g>
-                <circle cx="150" cy="72" r="6" fill="#f472b6" filter="url(#snGlow)"></circle><circle cx="150" cy="72" r="5" fill="#f472b6"></circle>
-                <circle cx="270" cy="130" r="5" fill="#f472b6"></circle>
-              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Snake Battle</h3><p>Up to four snakes on one board. Eat to grow, cut each other off, and be the last snake slithering. First to 3 rounds.</p></div></div>
-      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
-                <rect width="320" height="180" fill="#0c0b11"></rect>
-                <g transform="translate(70 18) rotate(0)">
-                  <g fill="#d9d4ec"><rect x="0" y="0" width="36" height="36"></rect><rect x="72" y="0" width="36" height="36"></rect><rect x="144" y="0" width="36" height="36"></rect><rect x="36" y="36" width="36" height="36"></rect><rect x="108" y="36" width="36" height="36"></rect><rect x="0" y="72" width="36" height="36"></rect><rect x="72" y="72" width="36" height="36"></rect><rect x="144" y="72" width="36" height="36"></rect><rect x="36" y="108" width="36" height="36"></rect><rect x="108" y="108" width="36" height="36"></rect></g>
-                  <g fill="#7b6aa8"><rect x="36" y="0" width="36" height="36"></rect><rect x="108" y="0" width="36" height="36"></rect><rect x="0" y="36" width="36" height="36"></rect><rect x="72" y="36" width="36" height="36"></rect><rect x="144" y="36" width="36" height="36"></rect><rect x="36" y="72" width="36" height="36"></rect><rect x="108" y="72" width="36" height="36"></rect><rect x="0" y="108" width="36" height="36"></rect><rect x="72" y="108" width="36" height="36"></rect><rect x="144" y="108" width="36" height="36"></rect></g>
-                  <rect x="72" y="36" width="36" height="36" fill="#b4a55c"></rect>
-                  <g font-size="30" text-anchor="middle" font-family="Segoe UI Symbol, Noto Sans Symbols2, DejaVu Sans, sans-serif">
-                    <text x="90" y="64" fill="#fff" stroke="#000" stroke-width="1">♛</text><text x="126" y="28" fill="#15121f">♚</text><text x="54" y="100" fill="#15121f">♞</text><text x="162" y="136" fill="#fff" stroke="#000" stroke-width="1">♜</text><text x="18" y="136" fill="#fff" stroke="#000" stroke-width="1">♔</text>
-                  </g>
-                </g>
-              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Chess</h3><p>The real thing, with 10-minute clocks, legal-move hints, draw offers and rematches. Everyone else in the room can watch.</p></div></div>
-      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
-<rect width="320" height="180" fill="#6b4f3a"></rect>
-<rect x="36" y="0" width="36" height="36" fill="#3a2a1f"></rect><rect x="108" y="0" width="36" height="36" fill="#3a2a1f"></rect><rect x="180" y="0" width="36" height="36" fill="#3a2a1f"></rect><rect x="252" y="0" width="36" height="36" fill="#3a2a1f"></rect><rect x="0" y="36" width="36" height="36" fill="#3a2a1f"></rect><rect x="72" y="36" width="36" height="36" fill="#3a2a1f"></rect><rect x="144" y="36" width="36" height="36" fill="#3a2a1f"></rect><rect x="216" y="36" width="36" height="36" fill="#3a2a1f"></rect><rect x="288" y="36" width="36" height="36" fill="#3a2a1f"></rect><rect x="36" y="72" width="36" height="36" fill="#3a2a1f"></rect><rect x="108" y="72" width="36" height="36" fill="#3a2a1f"></rect><rect x="180" y="72" width="36" height="36" fill="#3a2a1f"></rect><rect x="252" y="72" width="36" height="36" fill="#3a2a1f"></rect><rect x="0" y="108" width="36" height="36" fill="#3a2a1f"></rect><rect x="72" y="108" width="36" height="36" fill="#3a2a1f"></rect><rect x="144" y="108" width="36" height="36" fill="#3a2a1f"></rect><rect x="216" y="108" width="36" height="36" fill="#3a2a1f"></rect><rect x="288" y="108" width="36" height="36" fill="#3a2a1f"></rect><rect x="36" y="144" width="36" height="36" fill="#3a2a1f"></rect><rect x="108" y="144" width="36" height="36" fill="#3a2a1f"></rect><rect x="180" y="144" width="36" height="36" fill="#3a2a1f"></rect><rect x="252" y="144" width="36" height="36" fill="#3a2a1f"></rect>
-<circle cx="54" cy="18" r="13" fill="#e5e7eb" stroke="#000" stroke-opacity=".35" stroke-width="2"></circle><circle cx="126" cy="18" r="13" fill="#e5e7eb" stroke="#000" stroke-opacity=".35" stroke-width="2"></circle><circle cx="270" cy="18" r="13" fill="#e5e7eb" stroke="#000" stroke-opacity=".35" stroke-width="2"></circle><circle cx="18" cy="54" r="13" fill="#e5e7eb" stroke="#000" stroke-opacity=".35" stroke-width="2"></circle><circle cx="162" cy="54" r="13" fill="#e5e7eb" stroke="#000" stroke-opacity=".35" stroke-width="2"></circle><circle cx="126" cy="90" r="13" fill="#ef4444" stroke="#000" stroke-opacity=".35" stroke-width="2"></circle><circle cx="198" cy="126" r="13" fill="#ef4444" stroke="#000" stroke-opacity=".35" stroke-width="2"></circle><circle cx="54" cy="162" r="13" fill="#ef4444" stroke="#000" stroke-opacity=".35" stroke-width="2"></circle><circle cx="270" cy="162" r="13" fill="#ef4444" stroke="#000" stroke-opacity=".35" stroke-width="2"></circle><circle cx="306" cy="126" r="13" fill="#ef4444" stroke="#000" stroke-opacity=".35" stroke-width="2"></circle>
-<text x="126" y="97" text-anchor="middle" font-size="14" fill="#7f1d1d">♛</text>
-<path d="M126 90L162 54L198 90" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="5 5" stroke-linecap="round"></path>
-              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Checkers</h3><p>Classic draughts. Jump your opponent&#x27;s pieces, chain multi-jumps, and crown kings. Captures are mandatory.</p></div></div>
-      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
-<rect width="320" height="180" fill="#0c0b11"></rect>
-<rect x="100" y="12" width="52" height="52" rx="6" fill="#181821" stroke="#fff" stroke-opacity=".1" stroke-width="1"></rect>
-<g stroke="#fff" stroke-opacity=".12"><path d="M117.33333333333333 16V60M134.66666666666666 16V60M104 29.333333333333332H148M104 46.666666666666664H148"></path></g>
-<rect x="156" y="12" width="52" height="52" rx="6" fill="#181821" stroke="#fff" stroke-opacity=".1" stroke-width="1"></rect>
-<g stroke="#fff" stroke-opacity=".12"><path d="M173.33333333333334 16V60M190.66666666666666 16V60M160 29.333333333333332H204M160 46.666666666666664H204"></path></g>
-<rect x="212" y="12" width="52" height="52" rx="6" fill="#181821" stroke="#fff" stroke-opacity=".1" stroke-width="1"></rect>
-<g stroke="#fff" stroke-opacity=".12"><path d="M229.33333333333334 16V60M246.66666666666666 16V60M216 29.333333333333332H260M216 46.666666666666664H260"></path></g>
-<rect x="100" y="68" width="52" height="52" rx="6" fill="#181821" stroke="#fff" stroke-opacity=".1" stroke-width="1"></rect>
-<g stroke="#fff" stroke-opacity=".12"><path d="M117.33333333333333 72V116M134.66666666666666 72V116M104 85.33333333333333H148M104 102.66666666666666H148"></path></g>
-<rect x="156" y="68" width="52" height="52" rx="6" fill="#181821" stroke="#ec4899" stroke-opacity="1" stroke-width="2"></rect>
-<g stroke="#fff" stroke-opacity=".12"><path d="M173.33333333333334 72V116M190.66666666666666 72V116M160 85.33333333333333H204M160 102.66666666666666H204"></path></g>
-<rect x="212" y="68" width="52" height="52" rx="6" fill="#181821" stroke="#fff" stroke-opacity=".1" stroke-width="1"></rect>
-<g stroke="#fff" stroke-opacity=".12"><path d="M229.33333333333334 72V116M246.66666666666666 72V116M216 85.33333333333333H260M216 102.66666666666666H260"></path></g>
-<rect x="100" y="124" width="52" height="52" rx="6" fill="#181821" stroke="#fff" stroke-opacity=".1" stroke-width="1"></rect>
-<g stroke="#fff" stroke-opacity=".12"><path d="M117.33333333333333 128V172M134.66666666666666 128V172M104 141.33333333333334H148M104 158.66666666666666H148"></path></g>
-<rect x="156" y="124" width="52" height="52" rx="6" fill="#181821" stroke="#fff" stroke-opacity=".1" stroke-width="1"></rect>
-<g stroke="#fff" stroke-opacity=".12"><path d="M173.33333333333334 128V172M190.66666666666666 128V172M160 141.33333333333334H204M160 158.66666666666666H204"></path></g>
-<rect x="212" y="124" width="52" height="52" rx="6" fill="#181821" stroke="#fff" stroke-opacity=".1" stroke-width="1"></rect>
-<g stroke="#fff" stroke-opacity=".12"><path d="M229.33333333333334 128V172M246.66666666666666 128V172M216 141.33333333333334H260M216 158.66666666666666H260"></path></g>
-<text x="126.0" y="52.0" text-anchor="middle" font-size="40" fill="#ff5b3a" font-family="Geist, system-ui, sans-serif">✕</text>
-<text x="238.0" y="163.0" text-anchor="middle" font-size="38" fill="#4d8dff" font-family="Geist, system-ui, sans-serif">◯</text>
-<g font-family="Geist, system-ui, sans-serif" font-size="12" font-weight="700"><text x="165" y="83" fill="#ff5b3a">✕</text><text x="182" y="100" fill="#4d8dff">◯</text><text x="199" y="83" fill="#ff5b3a">✕</text></g>
-              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Ultimate Tic-Tac-Toe</h3><p>Tic-tac-toe inside tic-tac-toe. The square you pick sends your opponent to that board, so every move is a trap.</p></div></div>
-      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
-<rect width="320" height="180" fill="#0c0b11"></rect>
-<rect x="92" y="22" width="28" height="28" rx="5" fill="#ff5b3a" fill-opacity=".35"></rect>
-<rect x="128" y="22" width="28" height="28" rx="5" fill="#ff5b3a" fill-opacity=".35"></rect>
-<rect x="92" y="58" width="28" height="28" rx="5" fill="#4d8dff" fill-opacity=".35"></rect>
-<rect x="164" y="94" width="28" height="28" rx="5" fill="#4d8dff" fill-opacity=".35"></rect>
-<rect x="200" y="58" width="28" height="28" rx="5" fill="#ff5b3a" fill-opacity=".35"></rect>
-<path d="M88 18L124 18" stroke="#ff5b3a" stroke-width="4" stroke-linecap="round"></path>
-<path d="M88 54L124 54" stroke="#ff5b3a" stroke-width="4" stroke-linecap="round"></path>
-<path d="M88 18L88 54" stroke="#ff5b3a" stroke-width="4" stroke-linecap="round"></path>
-<path d="M124 18L124 54" stroke="#ff5b3a" stroke-width="4" stroke-linecap="round"></path>
-<path d="M124 18L160 18" stroke="#ff5b3a" stroke-width="4" stroke-linecap="round"></path>
-<path d="M124 54L160 54" stroke="#ff5b3a" stroke-width="4" stroke-linecap="round"></path>
-<path d="M124 18L124 54" stroke="#ff5b3a" stroke-width="4" stroke-linecap="round"></path>
-<path d="M160 18L160 54" stroke="#ff5b3a" stroke-width="4" stroke-linecap="round"></path>
-<path d="M88 54L124 54" stroke="#4d8dff" stroke-width="4" stroke-linecap="round"></path>
-<path d="M88 90L124 90" stroke="#4d8dff" stroke-width="4" stroke-linecap="round"></path>
-<path d="M88 54L88 90" stroke="#4d8dff" stroke-width="4" stroke-linecap="round"></path>
-<path d="M124 54L124 90" stroke="#4d8dff" stroke-width="4" stroke-linecap="round"></path>
-<path d="M160 90L196 90" stroke="#4d8dff" stroke-width="4" stroke-linecap="round"></path>
-<path d="M160 126L196 126" stroke="#4d8dff" stroke-width="4" stroke-linecap="round"></path>
-<path d="M160 90L160 126" stroke="#4d8dff" stroke-width="4" stroke-linecap="round"></path>
-<path d="M196 90L196 126" stroke="#4d8dff" stroke-width="4" stroke-linecap="round"></path>
-<path d="M196 54L232 54" stroke="#ff5b3a" stroke-width="4" stroke-linecap="round"></path>
-<path d="M196 90L232 90" stroke="#ff5b3a" stroke-width="4" stroke-linecap="round"></path>
-<path d="M196 54L196 90" stroke="#ff5b3a" stroke-width="4" stroke-linecap="round"></path>
-<path d="M232 54L232 90" stroke="#ff5b3a" stroke-width="4" stroke-linecap="round"></path>
-<path d="M88 126L124 126" stroke="#4d8dff" stroke-width="4" stroke-linecap="round"></path>
-<path d="M196 162L232 162" stroke="#ff5b3a" stroke-width="4" stroke-linecap="round"></path>
-<path d="M232 126L232 162" stroke="#4d8dff" stroke-width="4" stroke-linecap="round"></path>
-<path d="M88 126L88 162" stroke="#ff5b3a" stroke-width="4" stroke-linecap="round"></path>
-<path d="M160 18L196 18" stroke="#4d8dff" stroke-width="4" stroke-linecap="round"></path>
-<path d="M124 126L160 126" stroke="#facc15" stroke-width="4" stroke-linecap="round" stroke-dasharray="4 6"></path>
-<circle cx="88" cy="18" r="5" fill="#fff"></circle>
-<circle cx="124" cy="18" r="5" fill="#fff"></circle>
-<circle cx="160" cy="18" r="5" fill="#fff"></circle>
-<circle cx="196" cy="18" r="5" fill="#fff"></circle>
-<circle cx="232" cy="18" r="5" fill="#fff"></circle>
-<circle cx="88" cy="54" r="5" fill="#fff"></circle>
-<circle cx="124" cy="54" r="5" fill="#fff"></circle>
-<circle cx="160" cy="54" r="5" fill="#fff"></circle>
-<circle cx="196" cy="54" r="5" fill="#fff"></circle>
-<circle cx="232" cy="54" r="5" fill="#fff"></circle>
-<circle cx="88" cy="90" r="5" fill="#fff"></circle>
-<circle cx="124" cy="90" r="5" fill="#fff"></circle>
-<circle cx="160" cy="90" r="5" fill="#fff"></circle>
-<circle cx="196" cy="90" r="5" fill="#fff"></circle>
-<circle cx="232" cy="90" r="5" fill="#fff"></circle>
-<circle cx="88" cy="126" r="5" fill="#fff"></circle>
-<circle cx="124" cy="126" r="5" fill="#fff"></circle>
-<circle cx="160" cy="126" r="5" fill="#fff"></circle>
-<circle cx="196" cy="126" r="5" fill="#fff"></circle>
-<circle cx="232" cy="126" r="5" fill="#fff"></circle>
-<circle cx="88" cy="162" r="5" fill="#fff"></circle>
-<circle cx="124" cy="162" r="5" fill="#fff"></circle>
-<circle cx="160" cy="162" r="5" fill="#fff"></circle>
-<circle cx="196" cy="162" r="5" fill="#fff"></circle>
-<circle cx="232" cy="162" r="5" fill="#fff"></circle>
-              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Dots &amp; Boxes</h3><p>Take turns drawing lines between dots. Close a box to claim it and go again. Don&#x27;t hand your opponent a chain.</p></div></div>
-      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
-                <defs>
-                  <radialGradient id="c4Bg" cx="50%" cy="100%" r="80%"><stop offset="0" stop-color="#172a6b"></stop><stop offset="1" stop-color="#0b0b11"></stop></radialGradient>
-                  <linearGradient id="c4Board" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b4fd8"></stop><stop offset="1" stop-color="#1d3aa8"></stop></linearGradient>
-                  <radialGradient id="c4R" cx="35%" cy="30%"><stop offset="0" stop-color="#ff9a7e"></stop><stop offset=".55" stop-color="#ff5b3a"></stop><stop offset="1" stop-color="#d4381a"></stop></radialGradient>
-                  <radialGradient id="c4Y" cx="35%" cy="30%"><stop offset="0" stop-color="#fff1a6"></stop><stop offset=".55" stop-color="#facc15"></stop><stop offset="1" stop-color="#d19e05"></stop></radialGradient>
-                </defs>
-                <rect width="320" height="180" fill="url(#c4Bg)"></rect>
-                <rect x="68" y="34" width="184" height="160" rx="16" fill="url(#c4Board)"></rect>
-                <g fill="#07070a">
-                  <circle cx="94" cy="58" r="10"></circle><circle cx="120" cy="58" r="10"></circle><circle cx="146" cy="58" r="10"></circle><circle cx="172" cy="58" r="10"></circle><circle cx="198" cy="58" r="10"></circle><circle cx="224" cy="58" r="10"></circle>
-                  <circle cx="94" cy="84" r="10"></circle><circle cx="120" cy="84" r="10"></circle><circle cx="146" cy="84" r="10"></circle><circle cx="198" cy="84" r="10"></circle><circle cx="224" cy="84" r="10"></circle>
-                  <circle cx="94" cy="110" r="10"></circle><circle cx="146" cy="110" r="10"></circle><circle cx="224" cy="110" r="10"></circle>
-                  <circle cx="94" cy="136" r="10"></circle><circle cx="224" cy="136" r="10"></circle>
-                </g>
-                <g fill="url(#c4R)"><circle cx="120" cy="110" r="10"></circle><circle cx="120" cy="136" r="10"></circle><circle cx="172" cy="110" r="10"></circle><circle cx="146" cy="162" r="10"></circle><circle cx="94" cy="162" r="10"></circle><circle cx="198" cy="110" r="10"></circle></g>
-                <g fill="url(#c4Y)"><circle cx="146" cy="136" r="10"></circle><circle cx="172" cy="136" r="10"></circle><circle cx="198" cy="136" r="10"></circle><circle cx="172" cy="84" r="10"></circle><circle cx="120" cy="162" r="10"></circle><circle cx="172" cy="162" r="10"></circle><circle cx="198" cy="162" r="10"></circle><circle cx="224" cy="162" r="10"></circle></g>
-                <circle cx="224" cy="16" r="10" fill="url(#c4R)"></circle>
-              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Connect 4</h3><p>Drop your discs and get four in a row, across, down or diagonal. Easy to learn, and it gets tense fast.</p></div></div>
-      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
-                <defs>
-                  <pattern id="bsGrid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#78a0dc" stroke-opacity=".14"></path></pattern>
-                  <radialGradient id="bsHit"><stop offset="0" stop-color="#fff"></stop><stop offset=".3" stop-color="#ff5b3a"></stop><stop offset="1" stop-color="#ff5b3a" stop-opacity="0"></stop></radialGradient>
-                  <linearGradient id="bsShip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#55637a"></stop><stop offset="1" stop-color="#2d3748"></stop></linearGradient>
-                </defs>
-                <rect width="320" height="180" fill="#0b1526"></rect>
-                <rect width="320" height="180" fill="url(#bsGrid)"></rect>
-                <circle cx="250" cy="52" r="26" fill="none" stroke="#78a0dc" stroke-opacity=".25"></circle><circle cx="250" cy="52" r="44" fill="none" stroke="#78a0dc" stroke-opacity=".12"></circle>
-                <path d="M60 104H254L236 132H80Z" fill="url(#bsShip)"></path>
-                <rect x="118" y="82" width="58" height="22" rx="3" fill="#4a566b"></rect>
-                <rect x="136" y="62" width="20" height="20" rx="3" fill="#4a566b"></rect>
-                <path d="M176 92H218" stroke="#4a566b" stroke-width="5" stroke-linecap="round"></path>
-                <circle cx="196" cy="112" r="20" fill="url(#bsHit)"></circle>
-                <circle cx="100" cy="114" r="16" fill="url(#bsHit)"></circle>
-                <g fill="#a0bef0" fill-opacity=".5"><circle cx="270" cy="130" r="3"></circle><circle cx="40" cy="50" r="3"></circle><circle cx="290" cy="150" r="3"></circle><circle cx="60" cy="160" r="3"></circle></g>
-              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Battleship</h3><p>Hide five ships on a 10×10 grid, then take turns calling shots. Sink their whole fleet before they sink yours.</p></div></div>
-      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
-                <defs>
-                  <pattern id="trGrid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#fff" stroke-opacity=".05"></path></pattern>
-                  <filter id="trGlow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"></feGaussianBlur></filter>
-                </defs>
-                <rect width="320" height="180" fill="#0a0a0f"></rect>
-                <rect width="320" height="180" fill="url(#trGrid)"></rect>
-                <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M20 96H96V40H192V72H228" stroke="#ff5b3a" stroke-width="8" filter="url(#trGlow)" opacity=".8"></path>
-                  <path d="M20 96H96V40H192V72H228" stroke="#ff8a70" stroke-width="4"></path>
-                  <path d="M300 84H252V144H132V100H208" stroke="#4d8dff" stroke-width="8" filter="url(#trGlow)" opacity=".8"></path>
-                  <path d="M300 84H252V144H132V100H208" stroke="#8ab4ff" stroke-width="4"></path>
-                </g>
-                <rect x="222" y="66" width="12" height="12" rx="3" fill="#fff"></rect>
-                <rect x="202" y="94" width="12" height="12" rx="3" fill="#fff"></rect>
-              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Light Cycles</h3><p>Tron-style. You leave a wall wherever you drive. Box your opponent in and make them crash first. It speeds up the longer a round goes.</p></div></div>
-      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
-                <defs>
-                  <pattern id="arGrid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#fff" stroke-opacity=".04"></path></pattern>
-                  <filter id="arGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter>
-                </defs>
-                <rect width="320" height="180" fill="#0b0b10"></rect>
-                <rect width="320" height="180" fill="url(#arGrid)"></rect>
-                <g fill="#1d1d28" stroke="#fff" stroke-opacity=".1"><rect x="92" y="34" width="14" height="56" rx="3"></rect><rect x="214" y="90" width="14" height="56" rx="3"></rect><rect x="130" y="83" width="60" height="14" rx="3"></rect></g>
-                <g stroke-linecap="round" stroke-width="3"><path d="M84 117L150 110" stroke="#ff5b3a" opacity=".9"></path><path d="M234 60L204 64" stroke="#4d8dff" opacity=".9"></path></g>
-                <circle cx="66" cy="120" r="16" fill="#ff5b3a" filter="url(#arGlow)" opacity=".7"></circle>
-                <circle cx="66" cy="120" r="11" fill="#ff5b3a"></circle>
-                <rect x="74" y="116" width="12" height="6" rx="2" fill="#d9dbe0" transform="rotate(-6 66 120)"></rect>
-                <circle cx="254" cy="56" r="16" fill="#4d8dff" filter="url(#arGlow)" opacity=".7"></circle>
-                <circle cx="254" cy="56" r="11" fill="#4d8dff"></circle>
-                <rect x="234" y="53" width="12" height="6" rx="2" fill="#d9dbe0" transform="rotate(8 254 56)"></rect>
-                <rect x="40" y="152" width="60" height="5" rx="2.5" fill="#1d1d28"></rect><rect x="40" y="152" width="42" height="5" rx="2.5" fill="#22c55e"></rect>
-              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Arena</h3><p>A top-down shooter. Strafe behind cover, dash through bullets, and get five eliminations before they do.</p></div></div>
-      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
-<rect width="320" height="180" fill="#07120c"></rect>
-<defs><linearGradient id="gfG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f7a3f"></stop><stop offset="1" stop-color="#15602f"></stop></linearGradient></defs>
-<path d="M24 30H180V100H296V156H130V86H24Z" fill="url(#gfG)" stroke="#8b5a2b" stroke-width="7" stroke-linejoin="round"></path>
-<rect x="196" y="116" width="18" height="18" rx="2" fill="#8b5a2b"></rect>
-<circle cx="266" cy="130" r="8" fill="#050806"></circle><path d="M266 130V96" stroke="#e5e7eb" stroke-width="2.5"></path><path d="M266 96L284 102L266 108Z" fill="#facc15"></path>
-<path d="M60 58C110 58 150 60 156 110S200 132 250 130" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.5" stroke-dasharray="5 7" stroke-linecap="round"></path>
-<circle cx="60" cy="58" r="7" fill="#fff" stroke="#ff5b3a" stroke-width="3"></circle>
-<circle cx="150" cy="140" r="7" fill="#fff" stroke="#4d8dff" stroke-width="3"></circle>
-              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Mini Golf</h3><p>Six holes of putt-putt with walls, bumpers and dog-legs. Drag back to aim, let go to putt. Fewest strokes wins.</p></div></div>
-      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
-<defs><filter id="hkGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter></defs>
-<rect width="320" height="180" fill="#0a0e1a"></rect>
-<rect x="14" y="14" width="292" height="152" rx="22" fill="#0f172a" stroke="#38bdf8" stroke-opacity=".35" stroke-width="3"></rect>
-<path d="M160 14V166" stroke="#38bdf8" stroke-opacity=".25" stroke-width="2"></path><circle cx="160" cy="90" r="30" fill="none" stroke="#38bdf8" stroke-opacity=".25" stroke-width="2"></circle>
-<rect x="10" y="62" width="6" height="56" rx="3" fill="#ff5b3a"></rect><rect x="304" y="62" width="6" height="56" rx="3" fill="#4d8dff"></rect>
-<circle cx="74" cy="104" r="20" fill="#ff5b3a" filter="url(#hkGlow)" opacity=".6"></circle><circle cx="74" cy="104" r="18" fill="#ff5b3a"></circle><circle cx="74" cy="104" r="8" fill="#ffb4a3"></circle>
-<circle cx="250" cy="72" r="20" fill="#4d8dff" filter="url(#hkGlow)" opacity=".6"></circle><circle cx="250" cy="72" r="18" fill="#4d8dff"></circle><circle cx="250" cy="72" r="8" fill="#b4cdff"></circle>
-<path d="M110 96L150 82" stroke="#fff" stroke-opacity=".25" stroke-width="6" stroke-linecap="round"></path>
-<circle cx="164" cy="78" r="10" fill="#f8fafc"></circle>
-              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Air Hockey</h3><p>Fast table hockey with real puck physics. Guard your goal, bank shots off the walls, and first to 7 wins.</p></div></div>
-      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
-<defs><pattern id="tkGrid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#fff" stroke-opacity=".04"></path></pattern></defs>
-<rect width="320" height="180" fill="#0d0e11"></rect><rect width="320" height="180" fill="url(#tkGrid)"></rect>
-<g fill="#1b1e25" stroke="#2c3039" stroke-width="2"><rect x="140" y="20" width="16" height="70"></rect><rect x="200" y="100" width="80" height="16"></rect><rect x="60" y="120" width="70" height="16"></rect></g>
-<path d="M78 80L148 104L196 60L252 86" fill="none" stroke="#f97316" stroke-width="2" stroke-dasharray="4 6" stroke-opacity=".7"></path>
-<circle cx="252" cy="86" r="5" fill="#fff"></circle><circle cx="252" cy="86" r="9" fill="#f97316" fill-opacity=".35"></circle>
-<g transform="translate(62 76) rotate(18)"><rect x="-19" y="-19" width="38" height="8" fill="#1f2127"></rect><rect x="-19" y="11" width="38" height="8" fill="#1f2127"></rect><rect x="-16" y="-13" width="32" height="26" rx="5" fill="#f97316"></rect><rect x="0" y="-4" width="30" height="8" fill="#e5e7eb"></rect><circle r="8" fill="#f97316" stroke="#000" stroke-opacity=".3" stroke-width="3"></circle></g>
-<g transform="translate(264 136) rotate(200)"><rect x="-19" y="-19" width="38" height="8" fill="#1f2127"></rect><rect x="-19" y="11" width="38" height="8" fill="#1f2127"></rect><rect x="-16" y="-13" width="32" height="26" rx="5" fill="#22c55e"></rect><rect x="0" y="-4" width="30" height="8" fill="#e5e7eb"></rect><circle r="8" fill="#22c55e" stroke="#000" stroke-opacity=".3" stroke-width="3"></circle></g>
-              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Tank Duel</h3><p>Drive, aim and fire shells that bounce off the walls. One hit wins the round, and your own ricochets can take you out.</p></div></div>
-      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
-<rect width="320" height="180" fill="#0c0b11"></rect>
-<rect x="18" y="22" width="136" height="136" rx="18" fill="#7f1d1d"></rect><text x="86" y="96" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="17" fill="#fff">Wait…</text>
-<rect x="166" y="22" width="136" height="136" rx="18" fill="#16a34a"></rect><text x="234" y="98" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="26" fill="#fff">CLICK!</text>
-<text x="234" y="128" text-anchor="middle" font-family="Geist Mono, monospace" font-weight="600" font-size="14" fill="#dcfce7">187 ms</text>
-<path d="M240 58l-10 18h10l-6 16 16-22h-10l6-12z" fill="#fef08a"></path>
-              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Reaction Duel</h3><p>Wait for green, then click before your friend does. Jump the gun or fall for a fake-out and you lose the round.</p></div></div>
-      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
-<rect width="320" height="180" fill="#0c0b11"></rect>
-<rect x="40" y="20" width="22" height="22" rx="3" fill="#3f7d3a"></rect>
-<rect x="64" y="20" width="22" height="22" rx="3" fill="#468c40"></rect>
-<rect x="88" y="20" width="22" height="22" rx="3" fill="#3f7d3a"></rect>
-<rect x="112" y="20" width="22" height="22" rx="3" fill="#468c40"></rect>
-<rect x="136" y="20" width="22" height="22" rx="3" fill="#3f7d3a"></rect>
-<rect x="160" y="20" width="22" height="22" rx="3" fill="#468c40"></rect>
-<rect x="184" y="20" width="22" height="22" rx="3" fill="#3f7d3a"></rect>
-<rect x="208" y="20" width="22" height="22" rx="3" fill="#468c40"></rect>
-<rect x="232" y="20" width="22" height="22" rx="3" fill="#3f7d3a"></rect>
-<rect x="256" y="20" width="22" height="22" rx="3" fill="#468c40"></rect>
-<rect x="40" y="44" width="22" height="22" rx="3" fill="#468c40"></rect>
-<rect x="64" y="44" width="22" height="22" rx="3" fill="#3f7d3a"></rect>
-<rect x="88" y="44" width="22" height="22" rx="3" fill="#468c40"></rect>
-<rect x="112" y="44" width="22" height="22" rx="3" fill="#3f7d3a"></rect>
-<rect x="136" y="44" width="22" height="22" rx="3" fill="#468c40"></rect>
-<rect x="160" y="44" width="22" height="22" rx="3" fill="#3f7d3a"></rect>
-<rect x="184" y="44" width="22" height="22" rx="3" fill="#468c40"></rect>
-<rect x="208" y="44" width="22" height="22" rx="3" fill="#3f7d3a"></rect>
-<rect x="232" y="44" width="22" height="22" rx="3" fill="#468c40"></rect>
-<rect x="256" y="44" width="22" height="22" rx="3" fill="#3f7d3a"></rect>
-<rect x="40" y="68" width="22" height="22" rx="3" fill="#3f7d3a"></rect>
-<rect x="64" y="68" width="22" height="22" rx="3" fill="#468c40"></rect>
-<rect x="88" y="68" width="22" height="22" rx="3" fill="#3f7d3a"></rect>
-<rect x="112" y="68" width="22" height="22" rx="3" fill="#262116"></rect>
-<text x="123" y="84" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="13" fill="#60a5fa">1</text>
-<rect x="136" y="68" width="22" height="22" rx="3" fill="#262116"></rect>
-<text x="147" y="84" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="13" fill="#4ade80">2</text>
-<rect x="160" y="68" width="22" height="22" rx="3" fill="#262116"></rect>
-<text x="171" y="84" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="13" fill="#60a5fa">1</text>
-<rect x="184" y="68" width="22" height="22" rx="3" fill="#3f7d3a"></rect>
-<rect x="208" y="68" width="22" height="22" rx="3" fill="#468c40"></rect>
-<rect x="232" y="68" width="22" height="22" rx="3" fill="#3f7d3a"></rect>
-<rect x="256" y="68" width="22" height="22" rx="3" fill="#468c40"></rect>
-<rect x="40" y="92" width="22" height="22" rx="3" fill="#468c40"></rect>
-<rect x="64" y="92" width="22" height="22" rx="3" fill="#3f7d3a"></rect>
-<rect x="88" y="92" width="22" height="22" rx="3" fill="#468c40"></rect>
-<rect x="112" y="92" width="22" height="22" rx="3" fill="#262116"></rect>
-<text x="123" y="108" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="13" fill="#60a5fa">1</text>
-<rect x="136" y="92" width="22" height="22" rx="3" fill="#262116"></rect>
-<rect x="160" y="92" width="22" height="22" rx="3" fill="#262116"></rect>
-<rect x="184" y="92" width="22" height="22" rx="3" fill="#262116"></rect>
-<text x="195" y="108" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="13" fill="#f87171">3</text>
-<rect x="208" y="92" width="22" height="22" rx="3" fill="#3f7d3a"></rect>
-<rect x="232" y="92" width="22" height="22" rx="3" fill="#468c40"></rect>
-<rect x="256" y="92" width="22" height="22" rx="3" fill="#3f7d3a"></rect>
-<rect x="40" y="116" width="22" height="22" rx="3" fill="#3f7d3a"></rect>
-<rect x="64" y="116" width="22" height="22" rx="3" fill="#468c40"></rect>
-<rect x="88" y="116" width="22" height="22" rx="3" fill="#3f7d3a"></rect>
-<rect x="112" y="116" width="22" height="22" rx="3" fill="#468c40"></rect>
-<rect x="136" y="116" width="22" height="22" rx="3" fill="#262116"></rect>
-<text x="147" y="132" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="13" fill="#60a5fa">1</text>
-<rect x="160" y="116" width="22" height="22" rx="3" fill="#262116"></rect>
-<text x="171" y="132" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="13" fill="#60a5fa">1</text>
-<rect x="184" y="116" width="22" height="22" rx="3" fill="#262116"></rect>
-<rect x="208" y="116" width="22" height="22" rx="3" fill="#468c40"></rect>
-<rect x="232" y="116" width="22" height="22" rx="3" fill="#3f7d3a"></rect>
-<rect x="256" y="116" width="22" height="22" rx="3" fill="#468c40"></rect>
-<rect x="40" y="140" width="22" height="22" rx="3" fill="#468c40"></rect>
-<rect x="64" y="140" width="22" height="22" rx="3" fill="#3f7d3a"></rect>
-<rect x="88" y="140" width="22" height="22" rx="3" fill="#468c40"></rect>
-<rect x="112" y="140" width="22" height="22" rx="3" fill="#3f7d3a"></rect>
-<rect x="136" y="140" width="22" height="22" rx="3" fill="#468c40"></rect>
-<rect x="160" y="140" width="22" height="22" rx="3" fill="#3f7d3a"></rect>
-<rect x="184" y="140" width="22" height="22" rx="3" fill="#468c40"></rect>
-<rect x="208" y="140" width="22" height="22" rx="3" fill="#3f7d3a"></rect>
-<rect x="232" y="140" width="22" height="22" rx="3" fill="#468c40"></rect>
-<rect x="256" y="140" width="22" height="22" rx="3" fill="#3f7d3a"></rect>
-<text x="195" y="66" text-anchor="middle" font-size="13">🚩</text><text x="219" y="42" text-anchor="middle" font-size="13">🚩</text>
-<rect x="40" y="166" width="120" height="6" rx="3" fill="#ff5b3a"></rect><rect x="170" y="166" width="70" height="6" rx="3" fill="#4d8dff"></rect>
-              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Minesweeper Race</h3><p>You both get the exact same minefield. Clear it faster than your friend, and don&#x27;t hit a mine. First to 3 rounds.</p></div></div>
-      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
-<rect width="320" height="180" fill="#07070c"></rect>
-<defs><radialGradient id="suP"><stop offset="0" stop-color="#3b2f24"></stop><stop offset="1" stop-color="#231b14"></stop></radialGradient></defs>
-<circle cx="160" cy="92" r="78" fill="url(#suP)" stroke="#f87171" stroke-width="5"></circle>
-<circle cx="160" cy="92" r="88" fill="none" stroke="#e7d6b3" stroke-opacity=".25" stroke-dasharray="5 8" stroke-width="2"></circle>
-<g><circle cx="128" cy="96" r="16" fill="#ff5b3a"></circle><circle cx="123" cy="90" r="5" fill="#fff" fill-opacity=".3"></circle>
-<circle cx="158" cy="92" r="16" fill="#4d8dff"></circle><circle cx="153" cy="86" r="5" fill="#fff" fill-opacity=".3"></circle>
-<circle cx="236" cy="60" r="16" fill="#22c55e" opacity=".55"></circle><circle cx="190" cy="130" r="16" fill="#facc15"></circle><circle cx="185" cy="124" r="5" fill="#fff" fill-opacity=".3"></circle></g>
-<path d="M92 96h18M88 88h14M88 104h14" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"></path>
-<g fill="#fff"><rect x="140" y="80" width="3" height="3"></rect><rect x="146" y="102" width="3" height="3"></rect><rect x="138" y="96" width="3" height="3"></rect></g>
-              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Sumo</h3><p>Heavy pucks on a shrinking platform. Shove your friends off the edge and dash for the big hits. Last one standing wins.</p></div></div>
-      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
-<rect width="320" height="180" fill="#2f6b2a"></rect>
-<path d="M60 90C60 40 140 30 180 40S300 50 290 100 220 160 150 150 60 140 60 90Z" fill="none" stroke="#dc2626" stroke-width="40"></path>
-<path d="M60 90C60 40 140 30 180 40S300 50 290 100 220 160 150 150 60 140 60 90Z" fill="none" stroke="#3f3f46" stroke-width="32"></path>
-<path d="M60 90C60 40 140 30 180 40S300 50 290 100 220 160 150 150 60 140 60 90Z" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="8 10"></path>
-<g transform="translate(274 84) rotate(80)"><rect x="-16" y="-3" width="32" height="6" fill="#fff"></rect><rect x="-16" y="-3" width="8" height="6" fill="#111"></rect><rect x="0" y="-3" width="8" height="6" fill="#111"></rect></g>
-<g transform="translate(150 42) rotate(4)"><rect x="-12" y="-7" width="26" height="14" rx="4" fill="#ff5b3a"></rect><rect x="4" y="-5" width="5" height="10" fill="#fff" fill-opacity=".7"></rect></g>
-<g transform="translate(118 46) rotate(-8)"><rect x="-12" y="-7" width="26" height="14" rx="4" fill="#4d8dff"></rect><rect x="4" y="-5" width="5" height="10" fill="#fff" fill-opacity=".7"></rect></g>
-<rect x="12" y="12" width="70" height="24" rx="5" fill="rgba(0,0,0,.55)"></rect><text x="47" y="29" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="700" font-size="12" fill="#fff">Lap 2 / 3</text>
-              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Kart Racing</h3><p>Three laps around a twisty circuit with up to six karts. Arrow keys, WASD, or push the touch stick where you want to go.</p></div></div>
-      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
-                <defs><filter id="pgGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"></feGaussianBlur></filter></defs>
-                <rect width="320" height="180" fill="#09090d"></rect>
-                <path d="M160 0V180" stroke="#fff" stroke-opacity=".1" stroke-width="2" stroke-dasharray="7 9"></path>
-                <g font-family="Geist Mono, monospace" font-weight="600" font-size="56" fill="#fff" fill-opacity=".06" text-anchor="middle"><text x="80" y="108">4</text><text x="240" y="108">3</text></g>
-                <rect x="22" y="56" width="7" height="44" rx="3.5" fill="#ff5b3a" filter="url(#pgGlow)"></rect>
-                <rect x="22" y="56" width="7" height="44" rx="3.5" fill="#ff5b3a"></rect>
-                <rect x="291" y="92" width="7" height="44" rx="3.5" fill="#4d8dff" filter="url(#pgGlow)"></rect>
-                <rect x="291" y="92" width="7" height="44" rx="3.5" fill="#4d8dff"></rect>
-                <circle cx="146" cy="96" r="3" fill="#fff" opacity=".08"></circle><circle cx="162" cy="99" r="3.5" fill="#fff" opacity=".16"></circle>
-                <circle cx="182" cy="103" r="6" fill="#fff" filter="url(#pgGlow)"></circle><circle cx="182" cy="103" r="5" fill="#fff"></circle>
-              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Pong</h3><p>The original paddle game. Hit the ball near the edge of your paddle to angle it. It gets faster every rally. First to 7.</p></div></div>
-    </div>
-  </section>
-
-  <section class="s" id="orbit">
-    <div class="sh rv"><p class="eyebrow">orbitcsno.xyz</p><h2 class="h2">The house<br><span class="g">finally lost.</span></h2></div>
-    <div class="panel orb rv">
-      <div class="coin" id="coin" title="Flip it">O</div>
-      <p class="coinn" id="coinn">flip it</p>
-      <span class="tag"><i></i>OFFLINE</span>
-      <h3>ORBIT</h3>
-      <p>The OXID Casino remaster. Play coins only, nothing real, ever. It's closed too. Every balance is zero now, which is where most of you were anyway.</p>
-      <div class="chips">
-        <span class="chip">Crash</span>
-        <span class="chip">Plinko</span>
-        <span class="chip">Mines</span>
-        <span class="chip">Blackjack</span>
-        <span class="chip">Roulette</span>
-        <span class="chip">Slots</span>
-        <span class="chip">Cases</span>
-        <span class="chip">Keno</span>
-        <span class="chip">Limbo</span>
-        <span class="chip">Coinflip</span>
-        <span class="chip">Wheel</span>
-        <span class="chip">Baccarat</span>
-        <span class="chip">Chicken Cross</span>
-        <span class="chip">Hilo</span>
-        <span class="chip">Dice</span>
-        <span class="chip">Mines Battle</span>
-        <span class="chip">Blackjack Tournaments</span>
+  <section class="board" id="board">
+    <div class="panel">
+      <div class="card">
+        <div class="ch"><span>Final scoreboard</span><b id="sbt">OXIDPVP + Orbit</b></div>
+        <div class="rows" id="rows"></div>
+      </div>
+      <div class="card">
+        <div class="ch"><span>Match MVP</span><b>★</b></div>
+        <div class="mvp">
+          <span class="k">Most valuable player</span>
+          <h2>You.</h2>
+          <p>For every room code you shared, every 3am chess match, every round of Imposter that ended a friendship for ten minutes.</p>
+          <div class="xp"><div class="l"><span>Season XP</span><b>MAX</b></div><div class="bar"><i></i></div></div>
+          <span class="lvl">Level up · Legend</span>
+        </div>
+      </div>
+      <div class="card why">
+        <p><b>Why it's over:</b> hosting got too expensive to keep running for free. Nothing broke and nobody got banned. It just costs real money now.</p>
+        <div class="acts"><button class="btn pri" id="roll">Roll credits <kbd>C</kbd></button><a class="btn" href="https://xqnder.xyz">Exit to lobby</a></div>
       </div>
     </div>
   </section>
 
-  <section class="s" id="numbers">
-    <div class="sh rv"><p class="eyebrow">By the numbers</p><h2 class="h2">Every update,<br><span class="g">counted.</span></h2></div>
-    <div class="dash">
-      <div class="panel stat p rv"><small>Games on OXIDPVP</small><b data-to="43">0</b><em>2 to 10 players each</em></div>
-      <div class="panel stat p rv"><small>Days OXIDPVP was up</small><b data-to="85">0</b><em>Sep 23 to Dec 17</em></div>
-      <div class="panel stat v rv"><small>Days Orbit was up</small><b data-to="77">0</b><em>Oct 1 to Dec 17</em></div>
-      <div class="panel stat rv"><small>Updates shipped</small><b data-to="118">0</b><em>across both sites</em></div>
-      <div class="panel chart rv" id="chart">
-        <div class="top"><div>Updates per day<span>from the commit history</span></div><div class="legend"><span><i style="background:var(--pink)"></i>OXIDPVP</span><span><i style="background:var(--violet)"></i>Orbit</span></div></div>
-        <div class="cols" id="cols"></div>
-        <div class="labels" id="labels"></div>
-      </div>
-      <div class="panel tl rv">
-        <h4>How it went</h4>
-        <ul>
-          <li><time>Sep 23</time><span><b>OXIDPVP</b> starts.</span></li>
-          <li><time>Sep 24</time><span>33 updates in one day. Poker, party games, tournaments.</span></li>
-          <li><time>Oct 27</time><span><b>Orbit</b> release day, with a trailer.</span></li>
-          <li><time>Nov 10</time><span>Orbit 2.0, the remaster. Season 2.</span></li>
-          <li><time>Dec 17</time><span><b>Both shut down.</b></span></li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <section class="bye" id="bye">
-    <div class="bin">
-      <p class="eyebrow rv">One more thing</p>
-      <div class="gg rv">gg.</div>
-      <div class="letter rv">
-        <p>I made OXIDPVP so you could play with your friends anywhere, even on a school Chromebook, and Orbit so you could lose fake coins in style. You showed up, made rooms, ran tournaments and talked trash. That was the whole point.</p>
-        <p>Keeping two sites online every day costs real money, and I couldn't keep paying for it. So they're off. <b>Not forgotten, just off.</b></p>
-      </div>
-      <p class="sig rv">See you around,<br><b>xander</b></p>
-      <div class="cta rv"><a class="b w" href="https://xqnder.xyz">See what I'm making now</a><button class="b" id="copy">Discord: xqnder.xyz</button></div>
-    </div>
-  </section>
+  <section class="credits" id="credits"><div class="roll" id="rl"></div></section>
 </main>
 
-<footer><span>OXIDPVP · Sep 23 to Dec 17, 2026 · Orbit · Oct 1 to Dec 17, 2026</span><span>Made by xander · <a href="https://xqnder.xyz">xqnder.xyz</a></span></footer>
-
-<div class="toast" id="toast"><span class="ic"></span><div><small id="tt">Room closed</small><b id="tb">Quiz Battle</b></div></div>
-
-<div class="tabs" id="tabs">
-  <a href="#top" class="on">Intro</a><a href="#lobby">Lobby</a><a href="#games">Games</a><a href="#orbit">Orbit</a><a href="#numbers">Numbers</a><a href="#bye">gg</a>
-</div>
+<button class="snd" id="snd">Sound off</button>
+<button class="skip" id="skip">Skip ›</button>
 
 <script>
-/* ===== page (works without the 3D) ===== */
 (() => {
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const $ = s => document.querySelector(s);
-  const sleep = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
-  window.OX = window.OX || { scroll: 0, foot: 0, flash: 0, mx: 0, my: 0 };
+"use strict";
+const $ = s => document.querySelector(s);
+const ORBIT = document.documentElement.classList.contains("orbit");
+const GAMES = ["Tournament","Last Card","Quiz Battle","Draw & Guess","Word Bomb","Liar's Dice","Spyfall","Codewords","Most Likely To","Bluff","Hangman","Bingo","Wavelength","Imposter","Telephone","Poker","Word Hunt","Categories","Emoji Guess","Crazy Cards","Would You Rather","Mafia","Crewmates","Type Race","Snake Royale","RPS Tournament","Snake Battle","Chess","Checkers","Ultimate Tic-Tac-Toe","Dots & Boxes","Connect 4","Battleship","Light Cycles","Arena","Mini Golf","Air Hockey","Tank Duel","Reaction Duel","Minesweeper Race","Sumo","Kart Racing","Pong"];
+const TABLES = ["Crash","Plinko","Mines","Cases","Blackjack"];
 
-  /* sound */
-  let ac = null, on = false;
-  $("#snd").addEventListener("click", async () => {
-    if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
-    await ac.resume(); on = !on;
-    $("#snd").setAttribute("aria-pressed", on);
-    $("#snd span").textContent = on ? "Sound on" : "Sound";
-    if (on) { ping(); drone(true); } else drone(false);
-  });
-  function tone(f, d, v, type = "sine", to) {
-    if (!on) return;
-    const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
-    o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(.0005, t + d);
-    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + .02);
-  }
-  let dr = null;
-  function drone(start) {      // a low pad under everything
-    if (start && !dr) {
-      const g = ac.createGain(); g.gain.value = 0; g.connect(ac.destination);
-      const f = ac.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 420; f.connect(g);
-      const os = [55, 82.4, 110, 164.8].map((hz, i) => { const o = ac.createOscillator(); o.type = i % 2 ? "triangle" : "sawtooth"; o.frequency.value = hz; o.detune.value = (i - 1.5) * 6; const og = ac.createGain(); og.gain.value = .05; o.connect(og).connect(f); o.start(); return o; });
-      g.gain.linearRampToValueAtTime(.35, ac.currentTime + 2.5);
-      dr = { g, os };
-    } else if (!start && dr) {
-      const d = dr; dr = null;
-      d.g.gain.linearRampToValueAtTime(0, ac.currentTime + .6); d.os.forEach(o => o.stop(ac.currentTime + .7));
-    }
-  }
-  const ping = () => { tone(880, .12, .05); setTimeout(() => tone(1320, .14, .04), 70); };
-  const nope = () => tone(160, .32, .07, "square", 90);
-  const leave = () => tone(520, .26, .05, "triangle", 240);
-  window.OXsound = { tone, ping };
+/* ---------- brand ---------- */
+$("#hb").textContent = ORBIT ? "ORBIT" : "OXIDPVP";
+$("#sbt").textContent = ORBIT ? "Orbit + OXIDPVP" : "OXIDPVP + Orbit";
+document.title = (ORBIT ? "Orbit" : "OXIDPVP") + " · Match over";
+const W1 = "MATCH", W2 = "OVER";
+$("#ovh").innerHTML = [...W1].map((c, i) => `<span style="--i:${i}">${c}</span>`).join("") + "<br>" + [...W2].map((c, i) => `<span class="w2" style="--i:${i + 6}">${c}</span>`).join("");
 
-  /* cinematic open */
-  async function open() {
-    if (reduce) { document.body.classList.add("open"); document.body.classList.remove("lock"); return; }
-    await sleep(250); $("#credit").classList.add("on");
-    await sleep(1300);
-    document.body.classList.add("open");
-    window.OX.flash = 1;
-    setTimeout(() => document.body.classList.remove("lock"), 1400);
-  }
-  open();
+const STATS = [
+  ["Games built", "multiplayer, in the browser", 43],
+  ["Updates shipped", "patches, new games, fixes", 118],
+  ["Casino tables", TABLES.join(" · "), 5],
+  ["Months online", "September to December 2026", 4],
+  ["Servers online", "as of right now", 0, true],
+];
+$("#rows").innerHTML = STATS.map(([k, s, v, red], i) => `<div class="row" style="--i:${i}"><span>${k}<small>${s}</small></span><b class="${red ? "red" : ""}" data-to="${v}">0</b></div>`).join("");
 
-  /* rotating word */
-  const words = ["room", "round", "rematch", "coin flip", "tournament", "gg"];
-  let wi = 0;
-  setInterval(() => { const w = $("#word"); w.style.opacity = 0; setTimeout(() => { w.textContent = words[++wi % words.length]; w.style.opacity = 1; }, 220); }, 2200);
-  $("#word").style.transition = "opacity .2s";
+/* ---------- credits ---------- */
+$("#rl").innerHTML = `
+  <div class="big">${ORBIT ? "Orbit" : "OXIDPVP"}</div><p class="by">a game site by xander</p>
+  <h3>The games</h3><ul>${GAMES.map(g => `<li>${g}</li>`).join("")}</ul>
+  <h3>Orbit casino tables</h3><ul>${TABLES.map(g => `<li>${g}<small>play coins only, always</small></li>`).join("")}</ul>
+  <h3>Built with</h3><ul><li>JavaScript</li><li>Cloudflare Workers</li><li>Durable Objects</li><li>way too many late nights</li></ul>
+  <h3>Special thanks</h3><ul><li>everyone who made a room</li><li>everyone who joined one</li><li>whoever kept winning Codewords</li><li>you</li></ul>
+  <div class="gg">GG</div><p>Thanks for playing · press any key</p>`;
 
-  /* room code bar */
-  const bar = $("#bar"), res = $("#res");
-  function tryCode(v) {
-    v = (v || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 5);
-    bar.classList.remove("no"); void bar.offsetWidth; bar.classList.add("no");
-    nope(); window.OX.flash = .35; window.OX.bad = 1;
-    res.innerHTML = v ? `<b>oxidpvp.net/#${v} is closed.</b> So is every other room.` : "<b>Nothing to join.</b> Every room is closed.";
-  }
-  bar.addEventListener("submit", e => { e.preventDefault(); tryCode($("#code").value); });
-  document.querySelectorAll(".try button").forEach(b => b.addEventListener("click", () => { $("#code").value = b.dataset.c; tryCode(b.dataset.c); }));
-
-  /* floating cards tilt with the mouse */
-  addEventListener("pointermove", e => {
-    const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
-    window.OX.mx = x; window.OX.my = y;
-    if (reduce) return;
-    $("#fl").style.transform = `translateY(-50%) perspective(900px) rotateY(${12 + x * 14}deg) rotateX(${-y * 10}deg) rotate(-3deg)`;
-    $("#fr").style.transform = `translateY(-40%) perspective(900px) rotateY(${-12 + x * 14}deg) rotateX(${-y * 10}deg) rotate(3deg)`;
-  });
-  $("#fl").style.transform = "translateY(-50%) perspective(900px) rotateY(12deg) rotate(-3deg)";
-  $("#fr").style.transform = "translateY(-40%) perspective(900px) rotateY(-12deg) rotate(3deg)";
-
-  /* toast that closes rooms */
-  const gnames = [...document.querySelectorAll(".gc h3")].map(h => h.textContent);
-  const toast = $("#toast");
-  async function toasts() {
-    await sleep(4200);
-    while (true) {
-      $("#tb").textContent = gnames[Math.random() * gnames.length | 0] || "Quiz Battle";
-      $("#tt").textContent = ["Room closed", "Last player left", "Server offline"][Math.random() * 3 | 0];
-      toast.classList.add("on");
-      await sleep(3200); toast.classList.remove("on"); await sleep(2600);
-    }
-  }
-  if (!reduce) toasts();
-
-  /* reveal on scroll */
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); if (e.target.id === "dc") chatRun(); if (e.target.id === "chart") chart(); if (e.target.classList.contains("stat")) count(e.target); } }), { threshold: .18 });
-  document.querySelectorAll(".rv").forEach(el => io.observe(el));
-  const gio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const i = [...e.target.parentNode.children].indexOf(e.target); setTimeout(() => e.target.classList.add("in"), (i % 4) * 90); gio.unobserve(e.target); } }), { threshold: .1 });
-  document.querySelectorAll(".gc").forEach(el => { gio.observe(el); el.addEventListener("pointermove", ev => { const b = el.getBoundingClientRect(); el.style.setProperty("--mx", ev.clientX - b.left + "px"); el.style.setProperty("--my", ev.clientY - b.top + "px"); }); el.addEventListener("pointerenter", () => tone(600 + Math.random() * 300, .08, .025, "triangle")); });
-  document.querySelectorAll(".chip").forEach(c => c.addEventListener("pointerenter", () => tone(990, .05, .02, "square")));
-
-  /* active tab follows the scroll */
-  const ids = ["top", "lobby", "games", "orbit", "numbers", "bye"];
-  function tabs() {
-    const y = innerHeight * .4; let cur = "top";
-    for (const id of ids) { const el = document.getElementById(id); if (el && el.getBoundingClientRect().top < y) cur = id; }
-    document.querySelectorAll("#tabs a, #ntabs a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + cur));
-    window.OX.scroll = Math.min(1.5, scrollY / innerHeight);
-    const f = document.getElementById("bye").getBoundingClientRect();
-    window.OX.foot = Math.max(0, Math.min(1, 1 - f.top / innerHeight));
-  }
-  addEventListener("scroll", tabs, { passive: true }); tabs();
-
-  /* the discord-style lobby */
-  const dcb = $("#dcb"), dct = $("#dct");
-  const people = { Jordan: "#db2777", Sam: "#2563eb", Alex: "#7c3aed" };
-  let t0 = 41;
-  function msg(who, text, opts = {}) {
-    const d = document.createElement("div");
-    d.className = "msg" + (opts.sys ? " sys" : "");
-    const c = opts.bot ? "#000" : people[who];
-    const av = opts.bot ? `<span class="av" style="background:#000;border:2px solid var(--pink)"><svg width="18" height="18" viewBox="0 0 64 64"><circle cx="32" cy="32" r="16" fill="none" stroke="#ff6fb5" stroke-width="9"/></svg></span>` : `<span class="av" style="background:${c}">${who[0]}</span>`;
-    d.innerHTML = `${av}<div><div class="who">${who}${opts.bot ? '<span class="app">APP</span>' : ""}<time>Today at 11:${t0++}&nbsp;PM</time></div><p>${text}</p>${opts.emb || ""}</div>`;
-    dcb.append(d); while (dcb.children.length > 7) dcb.firstElementChild.remove();
-    opts.bot ? nope() : ping();
-  }
-  function left(who) { const d = document.createElement("div"); d.className = "leave"; d.innerHTML = `<b>${who}</b> left the room`; dcb.append(d); while (dcb.children.length > 7) dcb.firstElementChild.remove(); leave(); }
-  async function typ(who, ms) { dct.textContent = `${who} is typing…`; await sleep(ms); dct.textContent = ""; }
-  let ran = false;
-  async function chatRun() {
-    if (ran) return; ran = true;
-    msg("Jordan", "ok I'm going to win this one");
-    await sleep(900); msg("Sam", "no chance lol");
-    await sleep(1400);
-    msg("OXIDPVP", "Server is shutting down.", { bot: true, sys: true, emb: `<div class="emb"><b>Rooms are closing</b>OXIDPVP and Orbit are going offline. Thanks for playing.</div>` });
-    await typ("Jordan", 900); msg("Jordan", "wait what");
-    await typ("Sam", 1100); msg("Sam", "nooo i was winning");
-    await typ("Alex", 900); msg("Alex", "gg everyone");
-    await sleep(500); left("Alex");
-    await typ("Jordan", 600); msg("Jordan", "gg");
-    await sleep(400); left("Jordan");
-    await typ("Sam", 1000); msg("Sam", "this was fun. gg");
-    await sleep(500); left("Sam");
-    await sleep(600); $("#dci").textContent = "This room is closed.";
-  }
-
-  /* numbers */
-  function count(el) {
-    const b = el.querySelector("b"), to = +b.dataset.to, s = performance.now();
-    (function f(t) { const k = Math.min(1, (t - s) / 1500); b.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(f); })(s);
-  }
-  const DAYS = [{"l": "Sep 24", "o": 33, "r": 0}, {"l": "Sep 25", "o": 25, "r": 0}, {"l": "Sep 26", "o": 1, "r": 0}, {"l": "Oct 1", "o": 0, "r": 1}, {"l": "Oct 24", "o": 0, "r": 2}, {"l": "Oct 26", "o": 0, "r": 6}, {"l": "Oct 27", "o": 0, "r": 12}, {"l": "Nov 5", "o": 1, "r": 0}, {"l": "Nov 10", "o": 0, "r": 16}, {"l": "Nov 11", "o": 0, "r": 11}, {"l": "Nov 12", "o": 0, "r": 10}];
-  (function build() {
-    const max = Math.max(...DAYS.map(d => d.o + d.r));
-    $("#cols").innerHTML = DAYS.map(d => `<div class="col"><span class="tip">${d.l}: ${d.o + d.r}</span><i class="r" data-h="${d.r / max * 100}"></i><i class="o" data-h="${d.o / max * 100}"></i></div>`).join("");
-    $("#labels").innerHTML = DAYS.map(d => `<span>${d.l}</span>`).join("");
-  })();
-  function chart() { document.querySelectorAll(".col i").forEach((i, n) => setTimeout(() => i.style.height = i.dataset.h + "%", n * 40)); }
-
-  /* coin */
-  const lines = ["heads. you lose", "tails. you lose", "balance: 0", "house always wins", "no refunds", "still 0"];
-  let flips = 0;
-  $("#coin").addEventListener("click", () => {
-    const c = $("#coin"); c.classList.remove("spin"); void c.offsetWidth; c.classList.add("spin");
-    tone(400, .5, .04, "triangle", 1200);
-    setTimeout(() => { $("#coinn").textContent = lines[flips++ % lines.length]; if (flips > 2) c.classList.add("dull"); tone(220, .2, .05); }, 900);
-  });
-  $("#copy").addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText("xqnder.xyz"); } catch {}
-    const b = $("#copy"); b.textContent = "Copied"; ping(); setTimeout(() => b.textContent = "Discord: xqnder.xyz", 1300);
-  });
-})();
-</script>
-
-<script>setTimeout(() => { if (!window.OX3D) document.body.classList.add("flat"); }, 7000);</script>
-<script type="module">
-/* ===== the 3D: a glass OXIDPVP mark with Orbit circling it, in front of white lightning ===== */
-import * as THREE from "three";
-import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
-import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
-import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
-import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-
-const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const OX = window.OX;
-window.OX3D = true;
-const canvas = document.getElementById("stage");
-let renderer;
-try {
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-  if (!renderer.capabilities.isWebGL2) throw 0;
-} catch { document.body.classList.add("flat"); throw new Error("no webgl2"); }
-
-let DPR = Math.min(devicePixelRatio || 1, innerWidth < 700 ? 1.25 : 1.6);
-renderer.setPixelRatio(DPR);
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
-
-const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(32, 1, .1, 100);
-camera.position.set(0, 0, 9);
-const pm = new THREE.PMREMGenerator(renderer);
-scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture;
-
-/* --- outlined type rows, drawn once into a texture the lightning shader scrolls --- */
-await document.fonts.load('800 200px "Funnel Display"').catch(() => {});
-const tc = document.createElement("canvas"); tc.width = 4096; tc.height = 1024;
-const tx = tc.getContext("2d");
-const ROWS = ["OXIDPVP  ·  OFFLINE  ·  ", "ORBIT  ·  CLOSED  ·  ", "THANKS FOR PLAYING  ·  ", "GG  ·  GG  ·  GG  ·  "];
-tx.font = '800 205px "Funnel Display", Arial, sans-serif';
-tx.lineWidth = 3; tx.strokeStyle = "rgba(255,255,255,1)"; tx.textBaseline = "middle";
-ROWS.forEach((r, i) => {
-  const w = tx.measureText(r).width; let x = 0;
-  while (x < tc.width + w) { tx.strokeText(r, x, 128 + i * 256); x += w; }
+/* ---------- sound (off until asked) ---------- */
+let ac = null, soundOn = false;
+const snd = $("#snd");
+snd.addEventListener("click", () => {
+  soundOn = !soundOn; snd.classList.toggle("on", soundOn); snd.textContent = soundOn ? "Sound on" : "Sound off";
+  if (soundOn && !ac) ac = new (window.AudioContext || window.webkitAudioContext)();
 });
-const textTex = new THREE.CanvasTexture(tc);
-textTex.wrapS = THREE.RepeatWrapping; textTex.colorSpace = THREE.NoColorSpace; textTex.anisotropy = 8;
-
-/* --- the wall: domain-warped noise cut into thin white veins, plus the type --- */
-const wallMat = new THREE.ShaderMaterial({
-  uniforms: { uT: { value: 0 }, uTex: { value: textTex }, uRes: { value: new THREE.Vector2(1, 1) }, uMouse: { value: new THREE.Vector2() }, uIntro: { value: 0 }, uDim: { value: 1 }, uFlash: { value: 0 }, uBad: { value: 0 } },
-  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }`,
-  fragmentShader: `
-    precision highp float;
-    varying vec2 vUv; uniform float uT, uIntro, uDim, uFlash, uBad; uniform vec2 uRes, uMouse; uniform sampler2D uTex;
-    vec2 h2(vec2 p){ p = vec2(dot(p,vec2(127.1,311.7)), dot(p,vec2(269.5,183.3))); return -1.+2.*fract(sin(p)*43758.5453); }
-    float n(vec2 p){ vec2 i=floor(p), f=fract(p); vec2 u=f*f*(3.-2.*f);
-      return mix(mix(dot(h2(i),f), dot(h2(i+vec2(1,0)),f-vec2(1,0)),u.x), mix(dot(h2(i+vec2(0,1)),f-vec2(0,1)), dot(h2(i+vec2(1,1)),f-vec2(1,1)),u.x),u.y); }
-    float fbm(vec2 p){ float v=0., a=.5; mat2 m=mat2(1.6,1.2,-1.2,1.6); for(int i=0;i<4;i++){ v+=a*n(p); p=m*p; a*=.5; } return v; }
-    void main(){
-      vec2 asp = vec2(uRes.x/uRes.y, 1.);
-      vec2 p = (vUv - .5) * asp * 2.6;
-      float t = uT * .045;
-      vec2 q = vec2(fbm(p + vec2(0., t)), fbm(p + vec2(5.2, 1.3) - t));
-      vec2 r = vec2(fbm(p + 3.*q + vec2(1.7, 9.2) + t*1.3), fbm(p + 3.*q + vec2(8.3, 2.8) - t));
-      float f = fbm(p + 2.6*r);
-      float vein = .8 * (1. - smoothstep(0., .018, abs(f)));            // thin lines where the field crosses zero
-      vein += .22 * (1. - smoothstep(0., .06, abs(f)));           // soft halo
-      float pch = smoothstep(.05, .45, fbm(p*.55 + vec2(t*.7, -t*.4)) + .25);
-      vec2 m = (uMouse*.5) * asp * 2.6;
-      float md = length(p - vec2(m.x, -m.y));
-      float lit = pch * (.45 + .8 * smoothstep(1.2, 0., md));
-      lit *= .55 + .45 * smoothstep(.0, .9, length((vUv - vec2(.5, .58)) * vec2(asp.x * .8, 1.6)));
-      vec3 col = vec3(vein * lit);
-      col *= mix(vec3(1.), vec3(1., .45, .5), uBad*.45);
-      /* type rows: five bands that slide in opposite directions */
-      float B = 5.;
-      float band = floor(vUv.y * B);
-      float local = fract(vUv.y * B);
-      float dir = mod(band, 2.) < 1. ? 1. : -1.;
-      float row = mod(band, 4.);
-      vec2 tuv = vec2(vUv.x * asp.x * B / 16. + dir * uT * .006 + band * .37, (row + local) / 4.);
-      float type = texture2D(uTex, tuv).a;
-      col += vec3(type) * .085 * (.6 + .4 * pch);
-      col += vec3(1., .4, .6) * uFlash * .08 * max(0., 1. - length(vUv - .5) * 1.6);
-      gl_FragColor = vec4(col * uIntro * uDim, 1.);
-    }`
-});
-const wall = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), wallMat);
-wall.position.z = -6;
-scene.add(wall);
-
-/* --- glass --- */
-const glass = (tint) => new THREE.MeshPhysicalMaterial({
-  color: 0xffffff, metalness: 0, roughness: .06, transmission: 1, thickness: 1.1, ior: 1.5,
-  attenuationColor: new THREE.Color(tint), attenuationDistance: 1.6, clearcoat: 1, clearcoatRoughness: .04,
-  specularIntensity: 1, envMapIntensity: 1.4, dispersion: 4, iridescence: .25
-});
-function roundRect(w, h, r) {
-  const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
-  s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
-  s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-  s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
-  s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s;
+function tone(f, d = .12, type = "square", vol = .05) {
+  if (!soundOn || !ac) return;
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.value = f; g.gain.value = vol;
+  g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + d);
+  o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + d + .02);
 }
-const frameShape = roundRect(2.7, 2.7, .62);
-frameShape.holes.push(roundRect(2.28, 2.28, .44));
-const frameGeo = new THREE.ExtrudeGeometry(frameShape, { depth: .32, bevelEnabled: true, bevelThickness: .08, bevelSize: .06, bevelSegments: 6, curveSegments: 32 });
-frameGeo.center();
-const oxMat = glass(0xff2e93);
-const mark = new THREE.Group();
-mark.add(new THREE.Mesh(frameGeo, oxMat));
-mark.add(new THREE.Mesh(new THREE.TorusGeometry(.6, .2, 48, 160), oxMat));
-scene.add(mark);
-
-const orbMat = glass(0x8b5cf6);
-const planet = new THREE.Group();
-planet.add(new THREE.Mesh(new THREE.SphereGeometry(.3, 64, 48), orbMat));
-const ringMesh = new THREE.Mesh(new THREE.TorusGeometry(.52, .035, 24, 120), orbMat);
-ringMesh.rotation.x = Math.PI / 2.3; planet.add(ringMesh);
-planet.rotation.z = -.4;
-scene.add(planet);
-
-const key = new THREE.PointLight(0xff6fb5, 18, 20); key.position.set(3, 2, 4); scene.add(key);
-const rim = new THREE.PointLight(0x8b5cf6, 14, 20); rim.position.set(-4, -2, 2); scene.add(rim);
-
-/* --- post --- */
-const composer = new EffectComposer(renderer);
-composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), .9, .55, .2);
-composer.addPass(bloom);
-composer.addPass(new OutputPass());
-
-function size() {
-  const w = innerWidth, h = innerHeight;
-  renderer.setSize(w, h, false); composer.setSize(w, h);
-  camera.aspect = w / h;
-  camera.position.z = w < 700 ? 12.5 : 9;
-  camera.updateProjectionMatrix();
-  const d = camera.position.z - wall.position.z, vh = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * d;
-  wall.scale.set(vh * camera.aspect * 1.08, vh * 1.08, 1);
-  wallMat.uniforms.uRes.value.set(w, h);
+function boom() {
+  if (!soundOn || !ac) return;
+  const len = ac.sampleRate * .8, buf = ac.createBuffer(1, len, ac.sampleRate), ch = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = buf; f.type = "lowpass"; f.frequency.value = 500; g.gain.value = .5;
+  s.connect(f).connect(g).connect(ac.destination); s.start();
+  tone(55, .6, "sine", .25);
 }
-addEventListener("resize", size); size();
 
-/* --- loop --- */
-const clock = new THREE.Clock();
-let intro = 0, spin = 0, mx = 0, my = 0, offline = 0, flash = 0, bad = 0, mt = new THREE.Vector2();
-const pink = new THREE.Color(0xff2e93), red = new THREE.Color(0xff2440), vio = new THREE.Color(0x8b5cf6), grey = new THREE.Color(0x6b6b7a);
-let opened = false, slow = 0;
-function frame() {
-  const dt = Math.min(.05, clock.getDelta()), t = clock.elapsedTime;
-  if (document.body.classList.contains("open") && !opened) { opened = true; }
-  intro += ((opened ? 1 : 0) - intro) * (1 - Math.exp(-dt * 1.4));
-  mx += (OX.mx - mx) * .05; my += (OX.my - my) * .05;
-  if (OX.flash) { flash = Math.max(flash, OX.flash); OX.flash = 0; }
-  if (OX.bad) { bad = 1; OX.bad = 0; }
-  flash *= Math.exp(-dt * 3); bad *= Math.exp(-dt * 1.5);
-  if (opened && t > 4.5) offline = Math.min(1, offline + dt * .25);
-
-  const s = OX.scroll, f = OX.foot;
-  // hero: big in the middle. scrolling: it lifts away. last section: it comes back on the right
-  const heroY = s * 3.4, footX = innerWidth < 700 ? 0 : 2.4;
-  const tY = heroY * (1 - f) + (innerWidth < 700 ? 1.6 : 0) * f;
-  const tX = footX * f;
-  const sc = THREE.MathUtils.lerp(Math.max(.001, intro) * (1 - Math.min(1, s) * .35), .78, f);
-  mark.position.set(tX, tY, 0);
-  spin += dt * (.22 + flash * 2.5);
-  mark.rotation.set(-my * .5 + Math.sin(t * .4) * .08, spin + mx * .9, Math.sin(t * .3) * .05);
-  mark.scale.setScalar(sc * (1 + flash * .06));
-
-  const a = t * .55;
-  planet.position.set(tX + Math.cos(a) * 2.35 * sc, tY + Math.sin(a) * .7 * sc + .2, Math.sin(a) * 1.6);
-  planet.scale.setScalar(sc * 1.1);
-  planet.children[0].rotation.y += dt * .6;
-
-  oxMat.attenuationColor.copy(pink).lerp(red, offline);
-  orbMat.attenuationColor.copy(vio).lerp(grey, offline * .7);
-  key.color.copy(pink).lerp(red, offline);
-
-  mt.set(mx * 2, my * 2);
-  const u = wallMat.uniforms;
-  u.uT.value = reduce ? 20 : t; u.uMouse.value.copy(mt); u.uIntro.value = intro;
-  u.uDim.value = THREE.MathUtils.lerp(1, .38, Math.min(1, s)) * (1 - f * .1);
-  u.uFlash.value = flash; u.uBad.value = bad;
-  bloom.strength = .6 + flash * .9;
-
-  composer.render();
-  slow = slow * .95 + (dt > .034 ? 1 : 0) * .05;
-  if (slow > .6 && DPR > .7) { DPR = Math.max(.7, DPR - .25); renderer.setPixelRatio(DPR); size(); slow = 0; }
-  if (!reduce) requestAnimationFrame(frame);
+/* ---------- background: embers drifting over a perspective arena floor ---------- */
+const cv = $("#fx"), cx = cv.getContext("2d");
+let W = 0, H = 0, DPR = Math.min(devicePixelRatio || 1, 2), heat = 0, embers = [];
+const accent = () => getComputedStyle(document.documentElement).getPropertyValue("--a").trim() || "#ef4444";
+function size() { W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; cx.setTransform(DPR, 0, 0, DPR, 0, 0); }
+size(); addEventListener("resize", size);
+for (let i = 0; i < 90; i++) embers.push({ x: Math.random(), y: Math.random(), z: Math.random(), s: Math.random() * .6 + .2 });
+function hex2rgb(h) { const n = parseInt(h.replace("#", ""), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+let t0 = performance.now(), mx = .5, my = .5;
+addEventListener("pointermove", e => { mx = e.clientX / W; my = e.clientY / H; }, { passive: true });
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (document.hidden) return;
+  const t = (now - t0) / 1000, [r, g, b] = hex2rgb(accent());
+  cx.clearRect(0, 0, W, H);
+  // glow
+  const gr = cx.createRadialGradient(W * (.5 + (mx - .5) * .1), H * .62, 0, W * .5, H * .62, Math.max(W, H) * .7);
+  gr.addColorStop(0, `rgba(${r},${g},${b},${.10 + heat * .25})`); gr.addColorStop(1, "rgba(0,0,0,0)");
+  cx.fillStyle = gr; cx.fillRect(0, 0, W, H);
+  // floor grid
+  const hz = H * .56, cxp = W / 2 + (mx - .5) * -40;
+  cx.strokeStyle = `rgba(${r},${g},${b},${.10 + heat * .2})`; cx.lineWidth = 1;
+  for (let i = -18; i <= 18; i++) { cx.beginPath(); cx.moveTo(cxp + i * 14, hz); cx.lineTo(cxp + i * W * .16, H); cx.stroke(); }
+  const off = (t * .25) % 1;
+  for (let i = 0; i < 14; i++) { const p = Math.pow((i + off) / 14, 2.2), y = hz + (H - hz) * p; cx.globalAlpha = p; cx.beginPath(); cx.moveTo(0, y); cx.lineTo(W, y); cx.stroke(); }
+  cx.globalAlpha = 1;
+  // horizon line
+  const hl = cx.createLinearGradient(0, 0, W, 0);
+  hl.addColorStop(0, "rgba(0,0,0,0)"); hl.addColorStop(.5, `rgba(${r},${g},${b},${.5 + heat * .5})`); hl.addColorStop(1, "rgba(0,0,0,0)");
+  cx.fillStyle = hl; cx.fillRect(0, hz - 1, W, 2);
+  // embers
+  for (const e of embers) {
+    e.y -= (.0006 + e.z * .0012) * (1 + heat * 4); e.x += Math.sin(t * .6 + e.z * 9) * .0003;
+    if (e.y < -.02) { e.y = 1.02; e.x = Math.random(); }
+    const a = (.25 + e.z * .6) * (1 - Math.abs(e.y - .5) * .9);
+    cx.fillStyle = `rgba(${Math.min(255, r + 60)},${Math.min(255, g + 80)},${b + 20},${a})`;
+    const s = e.s * (1 + e.z * 2);
+    cx.fillRect(e.x * W, e.y * H, s, s);
+  }
+  heat *= .96;
 }
 requestAnimationFrame(frame);
-if (reduce) { addEventListener("scroll", () => requestAnimationFrame(frame), { passive: true }); }
+
+/* ---------- the sequence ---------- */
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let skipped = false, phase = "intro";
+const count = $("#count"), clock = $("#clock"), ping = $("#ping"), over = $("#over"), board = $("#board"), credits = $("#credits");
+function countUp() {
+  document.querySelectorAll("[data-to]").forEach((b, i) => {
+    const to = +b.dataset.to, start = performance.now() + 450 + i * 110, dur = 900;
+    (function step(n) { const p = Math.min(1, Math.max(0, (n - start) / dur)); b.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); else if (to === 0) b.textContent = "0"; })(performance.now());
+  });
+}
+function showBoard() {
+  phase = "board";
+  document.body.classList.remove("skippable");
+  count.textContent = ""; over.classList.remove("on", "leave");
+  board.classList.add("on"); credits.classList.remove("on");
+  clock.textContent = "00:00"; clock.classList.add("red"); ping.textContent = "---"; ping.classList.add("bad");
+  countUp();
+}
+async function intro() {
+  await sleep(250);
+  document.body.classList.add("open");
+  await sleep(700);
+  document.body.classList.add("hudon", "skippable");
+  for (let n = 5; n >= 1 && !skipped; n--) {
+    clock.textContent = "00:0" + n; if (n <= 3) clock.classList.add("red");
+    ping.textContent = n > 3 ? 24 + (5 - n) * 40 : n === 3 ? 380 : n === 2 ? 999 : "---";
+    if (n <= 3) ping.classList.add("bad");
+    if (n <= 3) { count.textContent = n; count.classList.remove("pop"); void count.offsetWidth; count.classList.add("pop"); tone(n === 1 ? 660 : 440, .14); heat = .6; }
+    await sleep(1000);
+  }
+  if (skipped) return;
+  clock.textContent = "00:00";
+  over.classList.add("on");
+  $("#flash").classList.add("go"); $("#stage").classList.add("shake"); heat = 1.6; boom();
+  await sleep(2600);
+  if (skipped) return;
+  over.classList.add("leave");
+  await sleep(700);
+  if (!skipped) showBoard();
+}
+$("#skip").addEventListener("click", () => { skipped = true; document.body.classList.add("open", "hudon"); showBoard(); });
+
+function rollCredits() {
+  phase = "credits";
+  board.classList.remove("on"); credits.classList.remove("on"); void credits.offsetWidth;
+  const rl = $("#rl"); rl.style.setProperty("--dur", Math.max(40, (rl.scrollHeight + innerHeight) / 55) + "s");
+  credits.classList.add("on");
+  rl.addEventListener("animationend", () => { if (phase === "credits") showBoard(); }, { once: true });
+}
+$("#roll").addEventListener("click", rollCredits);
+addEventListener("keydown", e => {
+  if (phase === "credits") { showBoard(); return; }
+  if (phase === "board" && (e.key === "c" || e.key === "C")) rollCredits();
+  if (phase === "intro" && e.key === "Escape") $("#skip").click();
+});
+credits.addEventListener("click", () => phase === "credits" && showBoard());
+
+if (matchMedia("(prefers-reduced-motion:reduce)").matches) { document.body.classList.add("open", "hudon"); showBoard(); }
+else intro();
+})();
 </script>
 </body>
 </html>

@@ -8,7 +8,8 @@
     "binding": "ASSETS",
     // Unknown pages get public/404.html (which has a little game on it).
     "not_found_handling": "404-page",
-    // Shut down: the Worker runs first on every request and serves public/shutdown.html.
+    // The Worker runs first on every request: the public domain gets public/shutdown.html, and
+    // old7.oxidpvp.net runs the real site behind the sign-in gate (gate.js).
     "run_worker_first": true
   },
   // One Durable Object per game room (SQLite-backed, so it works on the free plan).
@@ -17,12 +18,20 @@
       { "name": "ROOMS", "class_name": "GameRoom" },
       { "name": "DIRECTORY", "class_name": "Directory" },
       { "name": "BOARD", "class_name": "Leaderboard" },
-      { "name": "PRESENCE", "class_name": "Presence" }
+      { "name": "PRESENCE", "class_name": "Presence" },
+      // Friend codes and sign-in limits for the private copy.
+      { "name": "GATE", "class_name": "Gate" }
     ]
   },
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["GameRoom"] },
     { "tag": "v2", "new_sqlite_classes": ["Directory", "Leaderboard"] },
-    { "tag": "v3", "new_sqlite_classes": ["Presence"] }
+    { "tag": "v3", "new_sqlite_classes": ["Presence"] },
+    { "tag": "v4", "new_sqlite_classes": ["Gate"] }
+  ],
+  // Both hostnames attach on deploy. The private copy needs the ADMIN_KEY secret (already set for admin.html).
+  "routes": [
+    { "pattern": "oxidpvp.net", "custom_domain": true },
+    { "pattern": "old7.oxidpvp.net", "custom_domain": true }
   ]
 }
