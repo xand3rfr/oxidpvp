@@ -3,321 +3,313 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OXIDPVP · Closed</title>
+<title>OXIDPVP and Orbit · Offline</title>
 <meta name="description" content="OXIDPVP and Orbit shut down on December 17, 2026. Thanks for playing.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#000000">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff8cc6'/%3E%3Cstop offset='.5' stop-color='%23ff2e93'/%3E%3Cstop offset='1' stop-color='%23a3004f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23000'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='13' fill='none' stroke='url(%23g)' stroke-width='7'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23000'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%23ff2e93' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='13' fill='none' stroke='%23ff2e93' stroke-width='7'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&family=Unbounded:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;500;600;700;800&family=Funnel+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Unbounded:wght@700;800;900&display=swap" rel="stylesheet">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
 <style>
-/* Same tokens as the real OXIDPVP site (public/css/style.css) */
 :root{
-  color-scheme:dark;
-  --bg:#000;--bg-2:#070407;--surface:#0f0a0e;--surface-2:#171016;--surface-3:#21161f;--field:#070407;
-  --line:rgba(255,255,255,.07);--line-2:rgba(255,255,255,.13);--line-3:rgba(255,255,255,.22);
-  --text:#f5eef3;--muted:#ab9aa7;--dim:#6b5b67;
-  --accent:#ff2e93;--accent-hi:#ff6fb5;--accent-lo:#c0136a;--accent-rgb:255,46,147;--accent-hi-rgb:255,111,181;
-  --accent-glow:rgba(var(--accent-rgb),.45);
-  --grad:linear-gradient(135deg,#ff8cc6 0%,#ff2e93 50%,#a3004f 100%);
-  --green:#22c55e;--danger:#f43f5e;--gold:#f2c14e;--violet:#8b5cf6;--violet-rgb:139,92,246;
-  --r:12px;--r-lg:18px;--shadow-lg:0 30px 80px -24px rgba(0,0,0,.9);
-  --sans:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
-  --display:"Unbounded","Geist",system-ui,sans-serif;
+  --bg:#000;--fg:#f4f4f5;--mut:#a1a1aa;--dim:#5f5f68;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);
+  --glass:rgba(16,16,18,.62);--pink:#ff2e93;--pinkhi:#ff6fb5;--violet:#8b5cf6;--red:#ff3b4e;--green:#34d399;--gold:#f2c14e;
+  --display:"Funnel Display","Helvetica Neue",Arial,sans-serif;--sans:"Funnel Sans","Helvetica Neue",Arial,sans-serif;
+  --mono:"Geist Mono",ui-monospace,Menlo,monospace;--orbit:"Unbounded","Funnel Display",sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--text);font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 body.lock{overflow:hidden}
 a{color:inherit;text-decoration:none}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
-::selection{background:var(--accent);color:#fff}
-.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+::selection{background:var(--pink);color:#fff}
 
-/* ---------- Orbit's Season 2 intro, reused ---------- */
-.intro{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#000;color:#fff;overflow:hidden;cursor:pointer}
-.intro.out{animation:zoomout .9s cubic-bezier(.7,0,.3,1) forwards;pointer-events:none}
-.intro.hit{animation:shake .35s linear}
-.intro.hit::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(var(--violet-rgb),.55),transparent 60%);animation:flash .5s ease-out forwards}
-.intro.hit.red::before{background:radial-gradient(circle,rgba(244,63,94,.5),transparent 60%)}
-.scan{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px)}
-.grain{position:absolute;inset:-50%;opacity:.08;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain .5s steps(4) infinite}
-.stage{position:relative;text-align:center;padding:0 16px;display:flex;flex-direction:column;align-items:center;gap:14px}
-.i-line{font:600 clamp(13px,3.2vw,20px) var(--mono);letter-spacing:.12em;color:#cfd3dc;min-height:1.4em}
-.i-big{position:relative;font:800 clamp(52px,14vw,150px)/1 var(--display);letter-spacing:-.03em;min-height:1em;
-  background:linear-gradient(180deg,#fff 30%,var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 28px rgba(var(--violet-rgb),.55))}
-.i-big.ox{background-image:linear-gradient(180deg,#fff 30%,var(--accent));filter:drop-shadow(0 0 28px rgba(var(--accent-rgb),.55))}
-.i-big.dead{background-image:linear-gradient(180deg,#9a9aa0 30%,#3a3a40);filter:none;transition:filter .6s}
-.i-big::before,.i-big::after{content:attr(data-text);position:absolute;inset:0;pointer-events:none;-webkit-text-fill-color:currentColor}
-.i-big::before{color:#0ff;transform:translate(-2px,0);clip-path:inset(10% 0 55% 0);animation:slice .3s steps(2) infinite;mix-blend-mode:screen}
-.i-big::after{color:#ff2d6f;transform:translate(2px,0);clip-path:inset(55% 0 8% 0);animation:slice .25s steps(2) infinite reverse;mix-blend-mode:screen}
-.i-big.dead::before,.i-big.dead::after{opacity:0}
-.i-tag{font:800 clamp(15px,3.4vw,22px) var(--display);letter-spacing:.24em;color:var(--violet);text-shadow:0 0 18px rgba(var(--violet-rgb),.7);min-height:1.3em}
-.i-tag.off{color:var(--danger);text-shadow:0 0 18px rgba(244,63,94,.7)}
-.i-save{font:700 clamp(13px,3vw,17px) var(--mono);color:var(--gold);letter-spacing:.04em;min-height:1.4em}
-.i-hint{font:500 12px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:#6b6f7a;margin-top:18px;opacity:0;transition:opacity .6s}
-.done .i-hint{opacity:1;animation:pulse 1.6s ease-in-out infinite}
-.skip{position:absolute;right:16px;bottom:16px;font:600 12px var(--mono);color:#cfd3dc;border:1px solid rgba(255,255,255,.15);border-radius:999px;padding:8px 14px;background:rgba(255,255,255,.04)}
-.skip:hover{background:rgba(255,255,255,.1)}
-@keyframes slice{0%{clip-path:inset(10% 0 55% 0)}50%{clip-path:inset(60% 0 10% 0)}100%{clip-path:inset(30% 0 40% 0)}}
-@keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-5%,3%)}50%{transform:translate(4%,-4%)}75%{transform:translate(-3%,-2%)}100%{transform:translate(2%,4%)}}
-@keyframes shake{20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(3px,3px)}}
-@keyframes flash{from{opacity:1}to{opacity:0}}
-@keyframes zoomout{to{opacity:0;transform:scale(1.25);filter:blur(8px)}}
-@keyframes pulse{50%{opacity:.35}}
+/* ---------- the 3D stage sits behind everything ---------- */
+#stage{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block}
+body.flat #stage{display:none}
+body.flat{background:radial-gradient(900px 600px at 50% 30%,rgba(255,46,147,.18),transparent 70%),#000}
+.vig{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,transparent 40%,rgba(0,0,0,.75) 100%)}
+.content{position:relative;z-index:2}
 
-/* ---------- Nav, same as the real hub ---------- */
-.nav{position:sticky;top:0;z-index:10;background:rgba(0,0,0,.72);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);border-bottom:1px solid var(--line)}
-.nav-in{height:64px;display:flex;align-items:center;gap:28px}
-.brand{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:16px;letter-spacing:.02em}
-.brand-mark{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;flex:none;background:#000;border:1.5px solid var(--accent);box-shadow:inset 0 0 10px -2px var(--accent-glow),0 6px 20px -6px var(--accent-glow);transition:border-color 1s,box-shadow 1s}
-.brand-mark::after{content:"";width:10px;height:10px;border:3px solid var(--accent-hi);border-radius:50%;box-shadow:0 0 8px var(--accent-glow);transition:border-color 1s,box-shadow 1s}
-.brand b{font-weight:700;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.nav-links{display:flex;gap:22px;font-size:14px;color:var(--dim)}
-.nav-links span{text-decoration:line-through;text-decoration-color:rgba(255,255,255,.25);cursor:not-allowed}
-.nav-right{margin-left:auto;display:flex;align-items:center;gap:10px}
-.pill{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);font-size:12px;color:var(--muted)}
-.pill i{width:7px;height:7px;border-radius:50%;background:var(--danger);box-shadow:0 0 0 3px rgba(244,63,94,.18)}
-.pill.btn-s{cursor:pointer}
-.pill.btn-s:hover{color:var(--text);border-color:var(--line-3)}
-.pill.btn-s[aria-pressed="true"]{color:var(--text)}
-.pill.btn-s i{background:var(--dim);box-shadow:none}
-.pill.btn-s[aria-pressed="true"] i{background:var(--accent);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.2)}
+/* ---------- cinematic open ---------- */
+.bars{position:fixed;left:0;right:0;height:13vh;background:#000;z-index:60;transition:transform 1.4s cubic-bezier(.7,0,.2,1)}
+.bars.t{top:0}.bars.b{bottom:0}
+body.open .bars.t{transform:translateY(-100%)}
+body.open .bars.b{transform:translateY(100%)}
+.curtain{position:fixed;inset:0;background:#000;z-index:59;transition:opacity 1.6s ease .2s;pointer-events:none}
+body.open .curtain{opacity:0}
+.credit{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:61;font:500 12px var(--mono);letter-spacing:.42em;text-transform:uppercase;color:#8a8a93;opacity:0;transition:opacity .8s;white-space:nowrap;pointer-events:none}
+.credit.on{opacity:1}
+body.open .credit{opacity:0}
 
-/* ---------- Hero ---------- */
-.hub{position:relative;overflow:hidden;isolation:isolate}
-.hub::before{content:"";position:absolute;inset:-200px 0 auto;height:760px;z-index:-1;pointer-events:none;
-  background:radial-gradient(600px 320px at var(--gx,22%) var(--gy,38%),rgba(var(--accent-rgb),.22),transparent 70%),radial-gradient(520px 300px at 78% 30%,rgba(var(--accent-hi-rgb),.10),transparent 70%);transition:opacity 2s}
-.hub::after{content:"";position:absolute;inset:0 0 auto;height:720px;z-index:-1;pointer-events:none;
-  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:56px 56px;
-  -webkit-mask-image:radial-gradient(ellipse 70% 60% at 50% 20%,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse 70% 60% at 50% 20%,#000 20%,transparent 75%)}
-.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;padding:88px 0 72px}
-.eyebrow{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 12px 0 6px;border-radius:999px;border:1px solid var(--line-2);background:rgba(16,10,15,.7);font-size:13px;color:var(--muted);margin-bottom:22px}
-.eyebrow b{font-weight:600;font-size:11px;color:#fff;background:linear-gradient(135deg,#ff7a8f,#f43f5e 50%,#9f1239);border-radius:999px;padding:2px 8px}
-.hero h1{font-size:clamp(40px,6.4vw,72px);line-height:1.02;letter-spacing:-.045em;font-weight:700}
-.hero h1 .was{position:relative;display:inline-block}
-.hero h1 .was s{text-decoration:none;position:relative;color:var(--dim)}
-.hero h1 .was s::after{content:"";position:absolute;left:-2%;right:-2%;top:54%;height:.08em;background:var(--accent);border-radius:2px;transform:scaleX(0);transform-origin:left;transition:transform .5s cubic-bezier(.7,0,.3,1)}
-.hero h1 .was.x s::after{transform:scaleX(1)}
-.hero h1 .was em{font-style:normal;position:absolute;left:0;top:-.62em;font-size:.42em;letter-spacing:-.02em;color:var(--accent-hi);font-family:var(--mono);font-weight:600;transform:rotate(-4deg);opacity:0;transition:opacity .3s .3s}
-.hero h1 .was.x em{opacity:1}
-.grad-text{background:linear-gradient(100deg,#ffc2e0,#ff2e93 50%,#ff8cc6);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero-lead{color:var(--muted);font-size:17px;max-width:500px;margin:20px 0 32px}
-.hero-lead b{color:var(--text);font-weight:600}
-.hero-cta{display:flex;gap:12px;flex-wrap:wrap}
-.btn{height:44px;padding:0 18px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:14px;background:var(--surface-2);border:1px solid var(--line-2);transition:background .2s,border-color .2s,transform .1s,box-shadow .2s}
-.btn:hover{background:var(--surface-3);border-color:var(--line-3)}
-.btn:active{transform:scale(.98)}
-.btn.primary{background:var(--grad);border-color:transparent;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 8px 24px -8px var(--accent-glow)}
-.btn.primary:hover{filter:brightness(1.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 30px -8px var(--accent-glow)}
-.btn.lg{height:50px;padding:0 24px;font-size:15px;border-radius:12px}
-.code-join{display:flex;align-items:center;gap:8px;margin-top:22px;max-width:420px}
-.code-join label{font-size:14px;color:var(--muted);white-space:nowrap}
-.code-join input{flex:1;min-width:0;height:44px;padding:0 14px;border-radius:10px;background:var(--field);border:1px solid var(--line-2);font:600 16px var(--mono);letter-spacing:.3em;text-transform:uppercase;outline:none;transition:border-color .2s,box-shadow .2s}
-.code-join input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.22)}
-.code-join input::placeholder{color:var(--dim)}
-.code-join.no input{animation:nope .35s}
+/* ---------- nav pill ---------- */
+.nav{position:fixed;top:14px;left:50%;transform:translate(-50%,-140%);z-index:40;width:min(1180px,calc(100% - 28px));display:flex;align-items:center;gap:14px;
+  padding:8px 8px 8px 16px;border-radius:16px;background:rgba(10,10,12,.62);border:1px solid var(--line2);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);
+  transition:transform 1s cubic-bezier(.2,.8,.2,1) 1.1s}
+body.open .nav{transform:translate(-50%,0)}
+.logo{display:flex;align-items:center;gap:9px;font:700 16px var(--display);letter-spacing:-.01em;white-space:nowrap}
+.logo svg{width:22px;height:22px;flex:none}
+.logo i{font-style:normal;color:var(--dim);font-weight:500}
+.ntag{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mut);white-space:nowrap}
+.ntag b{width:6px;height:6px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red)}
+.ntabs{margin:0 auto;display:flex;gap:2px;padding:4px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid var(--line)}
+.ntabs a{font-size:14px;color:var(--mut);padding:6px 13px;border-radius:9px;transition:color .2s,background .2s}
+.ntabs a:hover{color:var(--fg)}
+.ntabs a.on{background:rgba(255,255,255,.09);color:var(--fg)}
+.nright{display:flex;gap:6px}
+.b{height:38px;padding:0 15px;border-radius:11px;display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;border:1px solid var(--line2);background:rgba(255,255,255,.04);transition:background .2s,transform .15s}
+.b:hover{background:rgba(255,255,255,.1)}
+.b:active{transform:scale(.97)}
+.b.w{background:#fff;color:#000;border-color:#fff}
+.b.w:hover{background:#e7e7e9}
+.snd i{width:7px;height:7px;border-radius:50%;background:var(--dim)}
+.snd[aria-pressed="true"] i{background:var(--pink);box-shadow:0 0 8px var(--pink)}
+
+/* ---------- hero ---------- */
+.hero{position:relative;height:100vh;min-height:680px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:90px 20px 120px}
+.h1{font:700 clamp(46px,8.4vw,124px)/.95 var(--display);letter-spacing:-.045em;text-shadow:0 10px 60px rgba(0,0,0,.6)}
+.h1 .ln{display:block;overflow:hidden;padding-bottom:.06em}
+.h1 .ln span{display:inline-block;transform:translateY(110%);transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
+body.open .h1 .ln span{transform:none}
+body.open .h1 .ln:nth-child(1) span{transition-delay:1.5s}
+body.open .h1 .ln:nth-child(2) span{transition-delay:1.65s}
+.h1 em{font-style:normal;background:linear-gradient(180deg,#fff 20%,#ff8fc4 60%,var(--red));-webkit-background-clip:text;background-clip:text;color:transparent}
+.fade{opacity:0;transform:translateY(16px);filter:blur(6px);transition:opacity 1s ease,transform 1s cubic-bezier(.2,.8,.2,1),filter 1s ease}
+body.open .fade{opacity:1;transform:none;filter:none}
+body.open .d1{transition-delay:1.9s}body.open .d2{transition-delay:2.05s}body.open .d3{transition-delay:2.2s}body.open .d4{transition-delay:2.35s}
+.lead{text-shadow:0 2px 20px rgba(0,0,0,.9);margin-top:22px;font-size:clamp(16px,1.6vw,19px);color:#c9c9cf;max-width:560px}
+.lead b{color:#fff;font-weight:600}
+.word{display:inline-flex;align-items:center;justify-content:center;padding:0 10px;margin:0 2px;height:1.6em;border-radius:9px;border:1px solid var(--line2);background:rgba(255,255,255,.06);font:600 .95em var(--display);color:#fff;vertical-align:middle;min-width:5.2em;transition:width .3s}
+.bar{margin-top:30px;width:min(560px,100%);display:flex;align-items:center;gap:8px;padding:8px 8px 8px 18px;border-radius:16px;background:rgba(10,10,12,.7);border:1px solid rgba(52,211,153,.0);
+  box-shadow:0 0 0 1px var(--line2),0 20px 60px -20px rgba(0,0,0,.9);backdrop-filter:blur(14px);transition:box-shadow .4s}
+.bar.no{box-shadow:0 0 0 1px rgba(255,59,78,.55),0 0 40px -10px rgba(255,59,78,.5)}
+.bar.no{animation:nope .35s}
 @keyframes nope{20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
-.code-err{min-height:20px;margin-top:8px;font-size:13px;color:var(--muted)}
-.code-err b{color:var(--danger);font-weight:600}
-.hero-meta{display:flex;gap:28px;margin-top:40px;flex-wrap:wrap}
-.hero-meta div{display:flex;flex-direction:column}
-.hero-meta b{font-size:22px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.hero-meta span{font-size:13px;color:var(--dim)}
+.bar label{font:600 19px var(--display);color:var(--dim);white-space:nowrap}
+.bar input{flex:1;min-width:0;background:none;border:0;outline:none;font:600 19px var(--display);letter-spacing:.06em;text-transform:uppercase;color:#fff;caret-color:var(--pink)}
+.bar input::placeholder{color:#3d3d44}
+.bar .b{height:46px;padding:0 22px;font-size:15px;border-radius:11px}
+.res{min-height:22px;margin-top:12px;font-size:14px;color:var(--mut)}
+.res b{color:var(--red);font-weight:600}
+.try{display:flex;gap:6px;align-items:center;justify-content:center;font-size:13px;color:var(--dim);margin-top:4px}
+.try button{font:500 12px var(--mono);padding:4px 9px;border-radius:7px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:#c9c9cf}
+.try button:hover{background:rgba(255,255,255,.1)}
+.checks{display:flex;gap:22px;justify-content:center;margin-top:22px;font-size:14px;color:var(--mut);flex-wrap:wrap}
+.checks span::before{content:"";display:inline-block;width:12px;height:7px;border-left:2px solid var(--red);border-bottom:2px solid var(--red);transform:rotate(-45deg) translateY(-3px);margin-right:8px}
 
-/* the lobby window */
-.mock{position:relative;border-radius:var(--r-lg);border:1px solid var(--line-2);background:linear-gradient(180deg,rgba(26,16,23,.9),rgba(10,6,9,.95));
-  box-shadow:var(--shadow-lg),0 0 120px -40px var(--accent-glow);overflow:hidden;transform:perspective(1200px) rotateY(var(--ry,-8deg)) rotateX(var(--rx,3deg));transition:transform .3s ease-out,box-shadow 2s}
-.mock.cold{box-shadow:var(--shadow-lg),0 0 120px -60px rgba(244,63,94,.25)}
-.mock-bar{display:flex;align-items:center;gap:6px;height:38px;padding:0 14px;border-bottom:1px solid var(--line)}
-.mock-bar i{width:10px;height:10px;border-radius:50%;background:var(--surface-3)}
-.mock-bar span{margin-left:10px;font-family:var(--mono);font-size:11px;color:var(--dim)}
-.mock-body{padding:22px;display:flex;flex-direction:column;gap:14px}
-.mock-label{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--dim);display:flex;justify-content:space-between}
-.mock-label b{font-weight:500}
-.mock-code{display:flex;gap:8px}
-.mock-code span{flex:1;height:54px;display:grid;place-items:center;border-radius:10px;font:600 24px var(--mono);background:var(--field);border:1px solid var(--line-2);transition:border-color .3s,box-shadow .3s,color .3s,transform .3s}
-.mock-code span.cur{border-color:var(--accent);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.2)}
-.mock-code span.flip{animation:flip .4s ease both}
-.mock-code.gg span{color:var(--accent-hi);border-color:rgba(var(--accent-rgb),.35)}
-@keyframes flip{50%{transform:rotateX(90deg)}}
-.players{display:flex;flex-direction:column;gap:8px;min-height:148px;transition:min-height .5s}
-.players.none{min-height:46px}
-.mock-row{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);font-size:14px;font-weight:500;transition:opacity .5s,transform .5s,max-height .5s,padding .5s,margin .5s,border-width .5s;max-height:50px;overflow:hidden}
-.mock-row.gone{opacity:0;transform:translateX(30px);max-height:0;padding-top:0;padding-bottom:0;margin-top:-8px;border-width:0}
-.avatar{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;flex:none}
-.mock-row em{margin-left:auto;font-style:normal;font-size:11px;color:var(--muted);font-family:var(--mono)}
-.mock-row em.on{color:var(--green)}
-.mock-row em.left{color:var(--danger)}
-.empty{font:12px var(--mono);color:var(--dim);text-align:center;padding:14px 0;border:1px dashed var(--line-2);border-radius:10px;display:none}
-.players.none .empty{display:block}
-.mock-chat{display:flex;flex-direction:column;gap:6px;font-size:13px;padding-top:12px;border-top:1px solid var(--line);min-height:128px;justify-content:flex-end}
-.mock-chat p{color:var(--muted);animation:pop .3s ease both}
-.mock-chat b{color:var(--accent-hi);font-weight:600;margin-right:6px}
-.mock-chat p.sys{font-family:var(--mono);font-size:12px;color:var(--danger)}
-.mock-chat p.sys b{color:var(--danger)}
-.typing{font:12px var(--mono);color:var(--dim);height:16px}
-@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+/* floating cards */
+.float{position:absolute;top:50%;width:230px;border-radius:18px;overflow:hidden;background:rgba(14,14,16,.82);border:1px solid var(--line2);backdrop-filter:blur(12px);
+  box-shadow:0 40px 80px -30px rgba(0,0,0,.9);transition:transform .25s ease-out,opacity 1.2s ease 2.4s;opacity:0;text-align:left}
+body.open .float{opacity:1}
+.float.l{left:3vw}.float.r{right:3vw}
+.float .art{height:118px;position:relative;overflow:hidden}
+.float .art svg{width:100%;height:100%;display:block}
+.float .bd{padding:14px 15px 16px}
+.float small{display:flex;justify-content:space-between;font-size:11.5px;color:var(--dim)}
+.float small b{color:var(--red);font-weight:600;display:flex;align-items:center;gap:5px}
+.float small b::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.float h4{font:700 17px/1.2 var(--display);margin:6px 0 4px}
+.float p{font-size:13px;color:var(--mut);line-height:1.45}
+.float .pill{margin-top:12px;display:block;text-align:center;font:600 12px var(--mono);padding:8px;border-radius:9px;background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--mut)}
+.orbart{background:radial-gradient(120px 80px at 70% 30%,rgba(139,92,246,.45),transparent 70%),linear-gradient(160deg,#1a1030,#07060c);display:grid;place-items:center}
+.orbart i{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#c4b5fd 40%,#5b21b6);box-shadow:0 0 40px rgba(139,92,246,.6);position:relative}
+.orbart i::after{content:"";position:absolute;left:-26px;right:-26px;top:16px;height:14px;border:2px solid rgba(255,255,255,.7);border-radius:50%;transform:rotate(-20deg)}
 
-/* ---------- Games (the real cards, switched off) ---------- */
-.section{padding:40px 0 24px}
-.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:22px}
-.section-head h2{font-size:28px;letter-spacing:-.03em;font-weight:700}
-.section-head p{color:var(--dim);font-size:14px}
-.note-s{font-size:13px;color:var(--dim)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
-.game-card{position:relative;display:flex;flex-direction:column;overflow:hidden;border-radius:var(--r-lg);background:var(--surface);border:1px solid var(--line);transition:transform .25s cubic-bezier(.2,.8,.2,1),border-color .25s,box-shadow .25s}
-.game-card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;background:radial-gradient(380px 220px at var(--mx,50%) var(--my,0%),rgba(var(--accent-hi-rgb),.13),transparent 60%);opacity:0;transition:opacity .25s}
-.game-card:hover{transform:translateY(-4px);border-color:rgba(var(--accent-hi-rgb),.35);box-shadow:0 24px 60px -28px var(--accent-glow)}
-.game-card:hover::before{opacity:1}
-.card-art{position:relative;aspect-ratio:16/9;overflow:hidden;border-bottom:1px solid var(--line);background:var(--bg-2)}
-.card-art svg{width:100%;height:100%;display:block;filter:grayscale(1) brightness(.45) contrast(1.1);transition:filter .5s,transform .5s cubic-bezier(.2,.8,.2,1)}
-.game-card:hover .card-art svg{filter:none;transform:scale(1.04)}
-.card-art .closed{position:absolute;left:12px;top:12px;font:600 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.65);border:1px solid var(--line-2);border-radius:999px;padding:4px 9px;backdrop-filter:blur(6px);transition:opacity .3s}
-.game-card:hover .closed{opacity:0}
-.card-body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
-.game-card h3{font-size:17px;font-weight:600;letter-spacing:-.02em;color:var(--muted);transition:color .25s}
-.game-card:hover h3{color:var(--text)}
-.game-card p{color:var(--dim);font-size:13.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.game-card.lastp .card-art svg{filter:none}
-.game-card.lastp .closed{display:none}
+/* toast */
+.toast{position:fixed;right:18px;bottom:84px;z-index:30;display:flex;align-items:center;gap:11px;padding:10px 14px 10px 10px;border-radius:14px;background:rgba(14,14,16,.88);border:1px solid var(--line2);backdrop-filter:blur(14px);
+  box-shadow:0 20px 50px -20px #000;transform:translateY(20px);opacity:0;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .5s;max-width:290px}
+.toast.on{transform:none;opacity:1}
+.toast .ic{width:34px;height:34px;border-radius:10px;background:#000;border:1.5px solid var(--pink);display:grid;place-items:center;flex:none}
+.toast .ic::after{content:"";width:11px;height:11px;border:3px solid var(--pinkhi);border-radius:50%}
+.toast small{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--dim)}
+.toast small::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--red)}
+.toast b{display:block;font:600 14px var(--display)}
 
-/* Orbit block, in Orbit's own look */
-.orbit{margin:56px 0 0;border-radius:22px;border:1px solid rgba(var(--violet-rgb),.25);background:radial-gradient(700px 260px at 85% 0%,rgba(var(--violet-rgb),.16),transparent 70%),linear-gradient(180deg,#0c0a12,#060509);padding:34px 32px;position:relative;overflow:hidden}
-.orbit .tag{display:inline-flex;align-items:center;gap:8px;font:700 10.5px var(--display);letter-spacing:.22em;color:#fff;border:1px solid rgba(var(--violet-rgb),.4);background:rgba(var(--violet-rgb),.12);padding:6px 12px;border-radius:999px}
-.orbit .tag i{width:7px;height:7px;border-radius:50%;background:var(--danger);box-shadow:0 0 10px var(--danger)}
-.orbit h2{margin:14px 0 8px;font:800 clamp(34px,5vw,58px)/.98 var(--display);letter-spacing:-.03em}
-.orbit h2 span{background:linear-gradient(180deg,#fff 30%,var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
-.orbit > p{color:#a7a3b8;max-width:560px;font-size:15px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
-.chip{font:700 11px var(--display);letter-spacing:.06em;text-transform:uppercase;padding:10px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);color:#6e6a80;transition:color .2s,border-color .2s,background .2s,transform .2s}
-.chip:hover{color:#fff;border-color:rgba(var(--violet-rgb),.6);background:rgba(var(--violet-rgb),.18);transform:translateY(-2px)}
-.coin{position:absolute;right:34px;top:30px;width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3a8,#f2c14e 45%,#b07400);box-shadow:inset 0 -6px 0 rgba(0,0,0,.18),0 18px 40px -12px rgba(242,193,78,.5);display:grid;place-items:center;font:900 30px var(--display);color:#8a5600;cursor:pointer;user-select:none;transition:filter .6s}
-.coin.dull{filter:grayscale(1) brightness(.55)}
-.coin.spin{animation:cspin .9s cubic-bezier(.3,.7,.3,1)}
-@keyframes cspin{to{transform:rotateY(1080deg)}}
-.coin-note{position:absolute;right:20px;top:132px;width:120px;text-align:center;font:600 11px var(--mono);color:#6e6a80;min-height:14px}
+/* bottom tab bar */
+.tabs{position:fixed;left:50%;bottom:16px;transform:translate(-50%,160%);z-index:40;display:flex;gap:2px;padding:5px;border-radius:14px;background:rgba(10,10,12,.72);border:1px solid var(--line2);backdrop-filter:blur(16px);transition:transform 1s cubic-bezier(.2,.8,.2,1) 2.6s;max-width:calc(100% - 24px);overflow-x:auto;scrollbar-width:none}
+body.open .tabs{transform:translate(-50%,0)}
+.tabs a{position:relative;font-size:13.5px;color:var(--mut);padding:8px 14px;border-radius:10px;white-space:nowrap;transition:color .2s,background .2s}
+.tabs a:hover{color:#fff}
+.tabs a.on{color:#fff;background:rgba(255,255,255,.08)}
+.tabs a.on::after{content:"";position:absolute;left:50%;bottom:3px;width:14px;height:2px;margin-left:-7px;border-radius:2px;background:var(--pink)}
 
-/* footer */
-.foot{margin-top:72px;border-top:1px solid var(--line);padding:30px 0 56px;display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between;color:var(--dim);font-size:14px}
-.foot .brand{font-size:14px}
-.foot a.l{color:var(--text);border-bottom:1px solid var(--line-3)}
-.foot a.l:hover{border-color:var(--text)}
-.copy{color:var(--text);border-bottom:1px dashed var(--line-3)}
+/* ---------- sections ---------- */
+section.s{position:relative;padding:150px 24px 60px}
+.sh{text-align:center;max-width:900px;margin:0 auto 46px}
+.eyebrow{font:500 12px var(--mono);letter-spacing:.32em;text-transform:uppercase;color:var(--dim);margin-bottom:16px}
+.h2{font:700 clamp(36px,5.6vw,76px)/1 var(--display);letter-spacing:-.04em;text-shadow:0 6px 40px rgba(0,0,0,.85)}
+.h2 .g{color:#8a8a94}
+.sub{margin-top:16px;font-size:17px;color:var(--mut)}
+.rv{opacity:0;transform:translateY(40px) scale(.98);filter:blur(8px);transition:opacity 1s ease,transform 1.1s cubic-bezier(.2,.8,.2,1),filter 1s ease}
+.rv.in{opacity:1;transform:none;filter:none}
+.panel{border-radius:20px;background:rgba(12,12,14,.78);border:1px solid var(--line2);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 40px 100px -40px rgba(0,0,0,.95)}
 
+/* discord-style chat */
+.dc{max-width:720px;margin:0 auto;overflow:hidden}
+.dc-top{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);font-weight:600}
+.dc-top .hash{color:var(--dim);font-size:20px;font-weight:500}
+.dc-top small{color:var(--dim);font-weight:400;font-size:13px;margin-left:6px;padding-left:12px;border-left:1px solid var(--line2)}
+.dc-top .ic{margin-left:auto;display:flex;gap:14px;color:var(--dim)}
+.dc-body{height:430px;display:flex;flex-direction:column;justify-content:flex-end;gap:16px;padding:20px 18px 10px;overflow:hidden}
+.msg{display:flex;gap:12px;animation:pop .4s cubic-bezier(.2,.8,.2,1) both}
+.msg .av{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;color:#fff}
+.msg .who{font-weight:600;font-size:15px;display:flex;align-items:center;gap:7px}
+.msg .who time{font-size:11.5px;color:var(--dim);font-weight:400}
+.msg .app{font:700 9.5px var(--sans);letter-spacing:.04em;background:#5865f2;color:#fff;border-radius:4px;padding:1px 5px}
+.msg p{font-size:15px;color:#d4d4d8}
+.msg.sys p{color:var(--red)}
+.msg .emb{margin-top:6px;border-left:3px solid var(--red);background:rgba(255,255,255,.03);border-radius:6px;padding:10px 12px;font-size:13.5px;color:var(--mut);max-width:420px}
+.msg .emb b{display:block;color:#fff;font-size:14px;margin-bottom:2px}
+.leave{font-size:13.5px;color:var(--dim);display:flex;align-items:center;gap:10px;animation:pop .4s both;padding-left:6px}
+.leave::before{content:"←";color:var(--red);font-weight:700}
+.leave b{color:#c9c9cf;font-weight:600}
+@keyframes pop{from{opacity:0;transform:translateY(10px)}}
+.dc-typing{height:22px;padding:0 18px;font-size:12.5px;color:var(--dim)}
+.dc-in{margin:0 14px 14px;padding:12px 14px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--line);color:#4b4b52;font-size:14px;display:flex;gap:10px;align-items:center}
+.dc-in::before{content:"+";width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.1);color:#888;display:grid;place-items:center;font-weight:700}
+
+/* games */
+.grid{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.gc{position:relative;border-radius:18px;overflow:hidden;background:rgba(14,10,13,.85);border:1px solid var(--line);transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .3s,opacity .8s,filter .8s;opacity:0;transform:translateY(30px)}
+.gc.in{opacity:1;transform:none}
+.gc:hover{transform:translateY(-6px) scale(1.01);border-color:rgba(255,111,181,.4);box-shadow:0 30px 70px -30px rgba(255,46,147,.55)}
+.gc::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(360px 200px at var(--mx,50%) var(--my,0%),rgba(255,111,181,.14),transparent 60%);opacity:0;transition:opacity .3s}
+.gc:hover::before{opacity:1}
+.gc .art{aspect-ratio:16/9;overflow:hidden;border-bottom:1px solid var(--line);background:#070407;position:relative}
+.gc .art svg{width:100%;height:100%;display:block;filter:grayscale(1) brightness(.42) contrast(1.1);transition:filter .6s,transform .6s cubic-bezier(.2,.8,.2,1)}
+.gc:hover .art svg{filter:none;transform:scale(1.05)}
+.gc .tg{position:absolute;left:11px;top:11px;font:600 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;padding:4px 9px;border-radius:999px;background:rgba(0,0,0,.7);border:1px solid var(--line2);transition:opacity .3s}
+.gc:hover .tg{opacity:0}
+.gc .bd{padding:15px 17px 17px}
+.gc h3{font:600 17px var(--display);letter-spacing:-.01em;color:#b7b7be;transition:color .3s}
+.gc:hover h3{color:#fff}
+.gc p{margin-top:4px;font-size:13.5px;color:var(--dim);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* orbit */
+.orb{max-width:1180px;margin:0 auto;padding:44px 40px;position:relative;overflow:hidden;border-color:rgba(139,92,246,.28);
+  background:radial-gradient(800px 300px at 85% 0%,rgba(139,92,246,.22),transparent 70%),rgba(10,8,16,.82)}
+.orb .tag{display:inline-flex;align-items:center;gap:8px;font:700 10.5px var(--orbit);letter-spacing:.22em;border:1px solid rgba(139,92,246,.45);background:rgba(139,92,246,.12);padding:7px 13px;border-radius:999px}
+.orb .tag i{width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red)}
+.orb h3{margin:16px 0 10px;font:900 clamp(48px,8vw,110px)/.9 var(--orbit);letter-spacing:-.03em;background:linear-gradient(180deg,#fff 30%,var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent;position:relative}
+.orb h3::before,.orb h3::after{content:"ORBIT";position:absolute;inset:0;-webkit-text-fill-color:currentColor;mix-blend-mode:screen;opacity:0}
+.orb:hover h3::before{opacity:.8;color:#0ff;transform:translate(-3px,0);clip-path:inset(12% 0 55% 0);animation:sl .3s steps(2) infinite}
+.orb:hover h3::after{opacity:.8;color:#ff2d6f;transform:translate(3px,0);clip-path:inset(58% 0 8% 0);animation:sl .25s steps(2) infinite reverse}
+@keyframes sl{0%{clip-path:inset(10% 0 55% 0)}50%{clip-path:inset(60% 0 10% 0)}100%{clip-path:inset(30% 0 40% 0)}}
+.orb > p{color:#a8a3bb;max-width:560px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.chip{font:700 11px var(--orbit);letter-spacing:.06em;text-transform:uppercase;padding:10px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);color:#6e6a80;transition:all .2s}
+.chip:hover{color:#fff;border-color:rgba(139,92,246,.6);background:rgba(139,92,246,.2);transform:translateY(-2px);box-shadow:0 10px 30px -10px rgba(139,92,246,.7)}
+.coin{position:absolute;right:46px;top:44px;width:108px;height:108px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3a8,#f2c14e 45%,#b07400);box-shadow:inset 0 -7px 0 rgba(0,0,0,.18),0 24px 50px -14px rgba(242,193,78,.55);display:grid;place-items:center;font:900 36px var(--orbit);color:#8a5600;cursor:pointer;user-select:none;transition:filter .6s}
+.coin.dull{filter:grayscale(1) brightness(.5)}
+.coin.spin{animation:cs .9s cubic-bezier(.3,.7,.3,1)}
+@keyframes cs{to{transform:rotateY(1080deg)}}
+.coinn{position:absolute;right:30px;top:162px;width:140px;text-align:center;font:600 11.5px var(--mono);color:#77728a;min-height:14px}
+
+/* numbers */
+.dash{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat{padding:20px 20px 22px}
+.stat small{font-size:13px;color:var(--mut)}
+.stat b{display:block;margin-top:6px;font:700 40px/1 var(--display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.stat em{display:block;margin-top:6px;font-style:normal;font-size:12.5px;color:var(--dim)}
+.stat.p b{color:var(--pinkhi)}.stat.v b{color:#a78bfa}
+.chart{grid-column:span 3;padding:20px 22px 18px}
+.chart .top{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:15px;margin-bottom:18px;gap:10px;flex-wrap:wrap}
+.chart .top span{font-weight:400;color:var(--dim);font-size:13px;margin-left:6px}
+.legend{display:flex;gap:14px;font-size:12.5px;color:var(--mut);font-weight:400}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+.cols{height:220px;display:flex;align-items:flex-end;gap:6px;border-bottom:1px solid var(--line2);position:relative}
+.col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;height:100%;position:relative;cursor:default}
+.col i{display:block;border-radius:4px 4px 1px 1px;height:0;transition:height 1.2s cubic-bezier(.2,.8,.2,1)}
+.col i.o{background:linear-gradient(180deg,var(--pinkhi),var(--pink))}
+.col i.r{background:linear-gradient(180deg,#c4b5fd,var(--violet))}
+.col .tip{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);font:600 11px var(--mono);background:#fff;color:#000;padding:3px 7px;border-radius:6px;white-space:nowrap;opacity:0;transition:opacity .15s;pointer-events:none}
+.col:hover .tip{opacity:1}
+.labels{display:flex;gap:6px;margin-top:8px}
+.labels span{flex:1;text-align:center;font:500 10.5px var(--mono);color:var(--dim);white-space:nowrap;overflow:hidden}
+.tl{padding:18px 20px}
+.tl h4{font-size:15px;margin-bottom:12px}
+.tl li{list-style:none;display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px;color:var(--mut)}
+.tl li time{font:500 11.5px var(--mono);color:var(--dim);width:48px;flex:none;padding-top:2px}
+.tl li b{color:#fff;font-weight:600}
+
+/* bye */
+.bye{min-height:100vh;display:flex;align-items:center;padding:120px 24px 140px}
+.bye .bin{max-width:1180px;margin:0 auto;width:100%}
+.gg{font:800 clamp(120px,22vw,320px)/.8 var(--display);letter-spacing:-.06em;background:linear-gradient(180deg,#fff 30%,rgba(255,255,255,.25));-webkit-background-clip:text;background-clip:text;color:transparent}
+.letter{max-width:540px;margin-top:34px;font-size:18px;color:#c9c9cf}
+.letter p+p{margin-top:14px}
+.letter b{color:#fff}
+.sig{margin-top:26px;color:var(--mut);font-size:15px}
+.sig b{color:#fff}
+.cta{display:flex;gap:10px;margin-top:30px;flex-wrap:wrap}
+.cta .b{height:48px;padding:0 22px;font-size:15px;border-radius:13px}
+footer{position:relative;z-index:2;border-top:1px solid var(--line);padding:26px 24px 100px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;max-width:1228px;margin:0 auto;font-size:13.5px;color:var(--dim)}
+footer a{color:#c9c9cf;border-bottom:1px solid var(--line2)}
+
+@media (max-width:1100px){.float{display:none}}
 @media (max-width:900px){
-  .hero > *{min-width:0}
-  .hero h1{font-size:clamp(34px,10.5vw,56px)}
-  .hero-lead{font-size:16px}
-  .code-join label{display:none}
-  .mock{width:100%}
-  .hero{grid-template-columns:1fr;padding:48px 0 40px;gap:40px}
-  .mock{--ry:0deg!important;--rx:0deg!important;max-width:460px}
-  .nav-links{display:none}
-  .coin{position:relative;right:auto;top:auto;width:70px;height:70px;font-size:24px;margin-bottom:10px}
-  .coin-note{position:static;width:auto;text-align:left;margin:-4px 0 8px}
-  .orbit{padding:26px 20px}
+  .ntabs,.ntag{display:none}
+  .nav{padding-left:12px}
+  .nright{margin-left:auto}
+  .dash{grid-template-columns:repeat(2,1fr)}
+  .chart{grid-column:span 2}
+  .orb{padding:30px 22px}
+  .coin{position:relative;right:auto;top:auto;width:76px;height:76px;font-size:26px;margin-bottom:12px}
+  .coinn{position:static;width:auto;text-align:left;margin:-6px 0 10px}
+  .toast{display:none}
+  .bar label{font-size:16px}.bar input{font-size:16px}
+  .snd span{display:none}
 }
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (max-width:520px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}.gc p{display:none}.gc .bd{padding:10px 12px 12px}.gc h3{font-size:14px}.gc .tg{font-size:8.5px;padding:3px 7px;left:7px;top:7px}section.s{padding-top:110px}.cols{gap:3px}.labels span{font-size:9px}.b.hide-s{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation:none!important;transition-delay:0s!important}}
 </style>
 </head>
 <body class="lock">
-
-<div class="intro" id="intro">
-  <div class="scan"></div><div class="grain"></div>
-  <div class="stage">
-    <p class="i-line" id="iLine"></p>
-    <h1 class="i-big" id="iBig" data-text=""></h1>
-    <b class="i-tag" id="iTag"></b>
-    <p class="i-save" id="iSave"></p>
-    <p class="i-hint">tap anywhere to enter</p>
-  </div>
-  <button type="button" class="skip" id="skip">Skip ›</button>
-</div>
+<canvas id="stage" aria-hidden="true"></canvas>
+<div class="vig"></div>
+<div class="curtain"></div>
+<div class="bars t"></div><div class="bars b"></div>
+<div class="credit" id="credit">xqnder.xyz presents</div>
 
 <nav class="nav">
-  <div class="wrap nav-in">
-    <a class="brand" href="#top"><i class="brand-mark"></i><span>OXID<b>PVP</b></span></a>
-    <div class="nav-links" title="Closed">
-      <span>Games</span><span>Public rooms</span><span>Leaderboard</span><span>Clans</span><span>Daily Word</span><span>Profile</span>
-    </div>
-    <div class="nav-right">
-      <button class="pill btn-s" id="snd" aria-pressed="false"><i></i><span>Sound</span></button>
-      <span class="pill"><i></i>0 online</span>
-    </div>
+  <a class="logo" href="#top">
+    <svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#000"/><rect x="2" y="2" width="60" height="60" rx="14" fill="none" stroke="#ff2e93" stroke-width="3"/><circle cx="32" cy="32" r="13" fill="none" stroke="#ff6fb5" stroke-width="7"/></svg>
+    OXIDPVP <i>+</i> Orbit
+  </a>
+  <span class="ntag"><b></b>Offline since Dec 17</span>
+  <div class="ntabs" id="ntabs">
+    <a href="#top" class="on">Home</a><a href="#lobby">Lobby</a><a href="#games">Games</a><a href="#orbit">Orbit</a><a href="#numbers">Numbers</a>
+  </div>
+  <div class="nright">
+    <button class="b snd" id="snd" aria-pressed="false"><i></i><span>Sound</span></button>
+    <a class="b w" href="https://xqnder.xyz">xqnder.xyz</a>
   </div>
 </nav>
 
-<div class="hub" id="top">
-  <div class="wrap">
-    <section class="hero">
-      <div>
-        <span class="eyebrow"><b>Closed</b>OXIDPVP and Orbit shut down on Dec 17</span>
-        <h1><span class="was" id="was"><s>Play</s><em>played</em></span> with friends.<br><span class="grad-text">Right in your browser.</span></h1>
-        <p class="hero-lead">Both sites are off now. Hosting them got too expensive for me to keep paying for, so I had to pull the plug. <b>Thanks to everyone who sent a link, joined a room and talked trash in chat.</b></p>
-        <div class="hero-cta">
-          <a class="btn primary lg" href="https://xqnder.xyz">See what I'm making now</a>
-          <button class="btn lg" id="copy">Discord: xqnder.xyz</button>
-        </div>
-        <form class="code-join" id="codeJoin" autocomplete="off">
-          <label for="codeIn">Got a code?</label>
-          <input id="codeIn" maxlength="5" placeholder="ABCDE" spellcheck="false" autocapitalize="characters">
-          <button class="btn" type="submit">Join</button>
-        </form>
-        <p class="code-err" id="codeErr" aria-live="polite"></p>
-        <div class="hero-meta">
-          <div><b>43</b><span>games</span></div>
-          <div><b>85</b><span>days online</span></div>
-          <div><b id="onl">0</b><span>online now</span></div>
-        </div>
-      </div>
+<main class="content">
+  <section class="hero" id="top">
+    <h1 class="h1"><span class="ln"><span>OXIDPVP and Orbit</span></span><span class="ln"><span>are <em>offline.</em></span></span></h1>
+    <p class="lead fade d1">43 games and one casino, free the whole time. Hosting got too expensive, so on <b>December 17</b> I turned both off. Thanks for every <span class="word" id="word">room</span></p>
+    <form class="bar fade d2" id="bar" autocomplete="off">
+      <label for="code">oxidpvp.net/#</label>
+      <input id="code" maxlength="5" placeholder="K7QX2" spellcheck="false" autocapitalize="characters">
+      <button class="b w" type="submit">Join</button>
+    </form>
+    <p class="res fade d3" id="res">Got an old room code? Try it.</p>
+    <div class="try fade d3">Try <button data-c="K7QX2">K7QX2</button><button data-c="CRASH">CRASH</button><button data-c="GGWP">GGWP</button></div>
+    <div class="checks fade d4"><span>43 games</span><span>85 days online</span><span>0 servers left</span></div>
 
-      <div class="mock" id="mock" aria-hidden="true">
-        <div class="mock-bar"><i></i><i></i><i></i><span>oxidpvp.net/trivia.html#K7QX2</span></div>
-        <div class="mock-body">
-          <div class="mock-label">Room code</div>
-          <div class="mock-code" id="code"><span>K</span><span class="cur">7</span><span>Q</span><span>X</span><span>2</span></div>
-          <div class="mock-label"><span id="pcount">Players · 3 / 8</span></div>
-          <div class="players" id="players">
-            <div class="mock-row" data-n="Alex"><span class="avatar" style="background:#7c3aed">A</span>Alex<em>host</em></div>
-            <div class="mock-row" data-n="Jordan"><span class="avatar" style="background:#db2777">J</span>Jordan<em class="on">ready</em></div>
-            <div class="mock-row" data-n="Sam"><span class="avatar" style="background:#2563eb">S</span>Sam<em class="on">ready</em></div>
-            <div class="empty">nobody's here</div>
-          </div>
-          <div class="mock-chat" id="chat">
-            <p><b>Jordan</b>ok I'm going to win this one</p>
-            <p><b>Sam</b>no chance lol</p>
-          </div>
-          <div class="typing" id="typing"></div>
-        </div>
-      </div>
-    </section>
-  </div>
-</div>
-
-<main class="wrap">
-  <section class="section" id="games">
-    <div class="section-head">
-      <div>
-        <h2>Games</h2>
-        <p>43 games · all closed</p>
-      </div>
-      <span class="note-s">Hover one to see it lit up one last time.</span>
-    </div>
-    <div class="grid">
-      <div class="game-card"><div class="card-art"><svg viewBox="0 0 320 180" aria-hidden="true">
-<defs><radialGradient id="cupBg" cx="80%" cy="50%" r="80%"><stop offset="0" stop-color="#3b2a0a"></stop><stop offset="1" stop-color="#0c0b11"></stop></radialGradient></defs>
-<rect width="320" height="180" fill="url(#cupBg)"></rect>
-<g fill="#181821" stroke="#fff" stroke-opacity=".14"><rect x="20" y="22" width="78" height="26" rx="7"></rect><rect x="20" y="56" width="78" height="26" rx="7"></rect><rect x="20" y="98" width="78" height="26" rx="7"></rect><rect x="20" y="132" width="78" height="26" rx="7"></rect>
-<rect x="124" y="39" width="78" height="26" rx="7"></rect><rect x="124" y="115" width="78" height="26" rx="7"></rect></g>
-<g fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2"><path d="M98 35h13v17h13M98 69h13v-17M98 111h13v17h13M98 145h13v-17M202 52h14v38h12M202 128h14v-38"></path></g>
-<g font-family="Geist, system-ui, sans-serif" font-weight="600" font-size="11" fill="#c9c9d6"><text x="30" y="39">Alex</text><text x="30" y="73" fill="#6b6b7b">Sam</text><text x="30" y="115" fill="#6b6b7b">Jo</text><text x="30" y="149">Riley</text><text x="134" y="56">Alex</text><text x="134" y="132">Riley</text></g>
-<g transform="translate(262 90)"><path d="M-22 -34h44v14a22 22 0 0 1-44 0z" fill="#facc15"></path><path d="M-22 -28h-10a10 10 0 0 0 10 16M22 -28h10a10 10 0 0 1-10 16" fill="none" stroke="#facc15" stroke-width="4"></path><rect x="-5" y="2" width="10" height="14" fill="#eab308"></rect><rect x="-16" y="16" width="32" height="8" rx="2" fill="#ca8a04"></rect><text y="-12" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="14" fill="#713f12">1</text></g>
-              </svg><span class="closed">Closed</span></div><div class="card-body"><h3>Tournament</h3><p>Run a knockout bracket for any 1v1 game with up to 8 friends. Each match opens in its own tab and the bracket fills itself in.</p></div></div>
-      <div class="game-card"><div class="card-art"><svg viewBox="0 0 320 180" aria-hidden="true">
+    <div class="float l" id="fl">
+      <div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
                 <defs>
                   <radialGradient id="lcBg" cx="50%" cy="70%" r="70%"><stop offset="0" stop-color="#3a1426"></stop><stop offset="1" stop-color="#0c0b11"></stop></radialGradient>
                   <linearGradient id="lcR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f87171"></stop><stop offset="1" stop-color="#b91c1c"></stop></linearGradient>
@@ -339,8 +331,61 @@ button{cursor:pointer;border:0;background:none}
                     </g>
                   </g>
                 </g>
-              </svg><span class="closed">Closed</span></div><div class="card-body"><h3>Last Card</h3><p>An UNO-style card game. Match the color or number, stack skips and +4s on your friends, and call &quot;last card&quot; before someone catches you. Play free-for-all or 2v2 teams.</p></div></div>
-      <div class="game-card"><div class="card-art"><svg viewBox="0 0 320 180" aria-hidden="true">
+              </svg></div>
+      <div class="bd"><small><span>oxidpvp.net</span><b>Closed</b></small><h4>OXIDPVP</h4><p>43 games to play with friends in a browser. No downloads, no accounts.</p><span class="pill">2 to 10 players</span></div>
+    </div>
+    <div class="float r" id="fr">
+      <div class="art orbart"><i></i></div>
+      <div class="bd"><small><span>orbitcsno.xyz</span><b>Closed</b></small><h4>Orbit Casino</h4><p>The OXID Casino remaster. Play coins only, nothing real, ever.</p><span class="pill">balance: 0</span></div>
+    </div>
+  </section>
+
+  <section class="s" id="lobby">
+    <div class="sh rv"><p class="eyebrow">The last lobby</p><h2 class="h2">Someone opens a room.<br><span class="g">Here's what happens now.</span></h2></div>
+    <div class="panel dc rv" id="dc">
+      <div class="dc-top"><span class="hash">#</span>general<small>room K7QX2 · Quiz Battle</small><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 3.1a4 4 0 0 1 0 7.8M21 21v-2a4 4 0 0 0-3-3.9"/></svg></span></div>
+      <div class="dc-body" id="dcb"></div>
+      <div class="dc-typing" id="dct"></div>
+      <div class="dc-in" id="dci">Message #general</div>
+    </div>
+  </section>
+
+  <section class="s" id="games">
+    <div class="sh rv"><p class="eyebrow">Everything that was here</p><h2 class="h2">43 games.<br><span class="g">All of them closed.</span></h2><p class="sub">Hover one to light it up one last time.</p></div>
+    <div class="grid" id="grid">
+      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
+<defs><radialGradient id="cupBg" cx="80%" cy="50%" r="80%"><stop offset="0" stop-color="#3b2a0a"></stop><stop offset="1" stop-color="#0c0b11"></stop></radialGradient></defs>
+<rect width="320" height="180" fill="url(#cupBg)"></rect>
+<g fill="#181821" stroke="#fff" stroke-opacity=".14"><rect x="20" y="22" width="78" height="26" rx="7"></rect><rect x="20" y="56" width="78" height="26" rx="7"></rect><rect x="20" y="98" width="78" height="26" rx="7"></rect><rect x="20" y="132" width="78" height="26" rx="7"></rect>
+<rect x="124" y="39" width="78" height="26" rx="7"></rect><rect x="124" y="115" width="78" height="26" rx="7"></rect></g>
+<g fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2"><path d="M98 35h13v17h13M98 69h13v-17M98 111h13v17h13M98 145h13v-17M202 52h14v38h12M202 128h14v-38"></path></g>
+<g font-family="Geist, system-ui, sans-serif" font-weight="600" font-size="11" fill="#c9c9d6"><text x="30" y="39">Alex</text><text x="30" y="73" fill="#6b6b7b">Sam</text><text x="30" y="115" fill="#6b6b7b">Jo</text><text x="30" y="149">Riley</text><text x="134" y="56">Alex</text><text x="134" y="132">Riley</text></g>
+<g transform="translate(262 90)"><path d="M-22 -34h44v14a22 22 0 0 1-44 0z" fill="#facc15"></path><path d="M-22 -28h-10a10 10 0 0 0 10 16M22 -28h10a10 10 0 0 1-10 16" fill="none" stroke="#facc15" stroke-width="4"></path><rect x="-5" y="2" width="10" height="14" fill="#eab308"></rect><rect x="-16" y="16" width="32" height="8" rx="2" fill="#ca8a04"></rect><text y="-12" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="14" fill="#713f12">1</text></g>
+              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Tournament</h3><p>Run a knockout bracket for any 1v1 game with up to 8 friends. Each match opens in its own tab and the bracket fills itself in.</p></div></div>
+      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
+                <defs>
+                  <radialGradient id="lcBg" cx="50%" cy="70%" r="70%"><stop offset="0" stop-color="#3a1426"></stop><stop offset="1" stop-color="#0c0b11"></stop></radialGradient>
+                  <linearGradient id="lcR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f87171"></stop><stop offset="1" stop-color="#b91c1c"></stop></linearGradient>
+                  <linearGradient id="lcY" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fcd34d"></stop><stop offset="1" stop-color="#d97706"></stop></linearGradient>
+                  <linearGradient id="lcB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#60a5fa"></stop><stop offset="1" stop-color="#1d4ed8"></stop></linearGradient>
+                  <linearGradient id="lcK" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2a36"></stop><stop offset="1" stop-color="#111118"></stop></linearGradient>
+                </defs>
+                <rect width="320" height="180" fill="url(#lcBg)"></rect>
+                <g transform="translate(160 188)" font-family="Geist, system-ui, sans-serif" font-weight="800" text-anchor="middle" fill="#fff">
+                  <g transform="rotate(-24)"><rect x="-32" y="-132" width="64" height="94" rx="9" fill="url(#lcR)"></rect><rect x="-26" y="-126" width="52" height="82" rx="6" fill="none" stroke="#fff" stroke-opacity=".3"></rect><text y="-74" font-size="30">7</text></g>
+                  <g transform="rotate(-8)"><rect x="-32" y="-136" width="64" height="94" rx="9" fill="url(#lcY)"></rect><rect x="-26" y="-130" width="52" height="82" rx="6" fill="none" stroke="#fff" stroke-opacity=".3"></rect><text y="-78" font-size="26">+2</text></g>
+                  <g transform="rotate(8)"><rect x="-32" y="-136" width="64" height="94" rx="9" fill="url(#lcB)"></rect><rect x="-26" y="-130" width="52" height="82" rx="6" fill="none" stroke="#fff" stroke-opacity=".3"></rect><text y="-78" font-size="30">3</text></g>
+                  <g transform="rotate(24)">
+                    <rect x="-32" y="-132" width="64" height="94" rx="9" fill="url(#lcK)" stroke="#fff" stroke-opacity=".12"></rect>
+                    <g transform="translate(0 -85)">
+                      <path d="M0 0V-18A18 18 0 0 1 18 0Z" fill="#ef4444"></path><path d="M0 0H18A18 18 0 0 1 0 18Z" fill="#f5b41a"></path>
+                      <path d="M0 0V18A18 18 0 0 1 -18 0Z" fill="#22a861"></path><path d="M0 0H-18A18 18 0 0 1 0 -18Z" fill="#3b82f6"></path>
+                      <circle r="18" fill="none" stroke="#fff" stroke-width="2.5"></circle>
+                    </g>
+                  </g>
+                </g>
+              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Last Card</h3><p>An UNO-style card game. Match the color or number, stack skips and +4s on your friends, and call &quot;last card&quot; before someone catches you. Play free-for-all or 2v2 teams.</p></div></div>
+      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
                 <defs>
                   <radialGradient id="tvBg" cx="30%" cy="30%" r="80%"><stop offset="0" stop-color="#2a1a52"></stop><stop offset="1" stop-color="#0c0b11"></stop></radialGradient>
                   <linearGradient id="tvQ" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f9a8d4"></stop><stop offset="1" stop-color="#db2777"></stop></linearGradient>
@@ -357,8 +402,8 @@ button{cursor:pointer;border:0;background:none}
                 <g fill="#fff" fill-opacity=".14"><rect x="228" y="40" width="46" height="6" rx="3"></rect><rect x="228" y="78" width="38" height="6" rx="3"></rect><rect x="228" y="116" width="50" height="6" rx="3"></rect><rect x="228" y="154" width="34" height="6" rx="3"></rect></g>
                 <rect x="34" y="116" width="150" height="6" rx="3" fill="#181821"></rect><rect x="34" y="116" width="96" height="6" rx="3" fill="url(#tvQ)"></rect>
                 <g font-family="Geist, system-ui, sans-serif" font-size="11" font-weight="600" fill="#9c9cad"><text x="34" y="146">+912</text><text x="80" y="146" fill="#22c55e">correct</text></g>
-              </svg><span class="closed">Closed</span></div><div class="card-body"><h3>Quiz Battle</h3><p>Ten trivia questions, fifteen seconds each. Games, science, movies, sports and more. The faster you answer, the more points you get.</p></div></div>
-      <div class="game-card"><div class="card-art"><svg viewBox="0 0 320 180" aria-hidden="true">
+              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Quiz Battle</h3><p>Ten trivia questions, fifteen seconds each. Games, science, movies, sports and more. The faster you answer, the more points you get.</p></div></div>
+      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
                 <defs><radialGradient id="dgBg" cx="70%" cy="20%" r="90%"><stop offset="0" stop-color="#3b1a4f"></stop><stop offset="1" stop-color="#0c0b11"></stop></radialGradient></defs>
                 <rect width="320" height="180" fill="url(#dgBg)"></rect>
                 <rect x="34" y="26" width="170" height="128" rx="10" fill="#fff"></rect>
@@ -373,8 +418,8 @@ button{cursor:pointer;border:0;background:none}
                   <rect x="222" y="40" width="80" height="24" rx="12" fill="#181821" stroke="#fff" stroke-opacity=".12"></rect><text x="236" y="56" fill="#9c9cad">a barn?</text>
                   <rect x="222" y="72" width="80" height="24" rx="12" fill="rgba(34,197,94,.18)" stroke="#22c55e"></rect><text x="234" y="88" fill="#86efac">house! ✓</text>
                 </g>
-              </svg><span class="closed">Closed</span></div><div class="card-body"><h3>Draw &amp; Guess</h3><p>One person draws a secret word and everyone else races to guess it. Faster guesses score more, and so does a good drawer.</p></div></div>
-      <div class="game-card"><div class="card-art"><svg viewBox="0 0 320 180" aria-hidden="true">
+              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Draw &amp; Guess</h3><p>One person draws a secret word and everyone else races to guess it. Faster guesses score more, and so does a good drawer.</p></div></div>
+      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
                 <defs>
                   <radialGradient id="wbBg" cx="50%" cy="50%" r="70%"><stop offset="0" stop-color="#3a1a14"></stop><stop offset="1" stop-color="#0c0b11"></stop></radialGradient>
                   <radialGradient id="wbBomb" cx="35%" cy="30%"><stop offset="0" stop-color="#4b4b5a"></stop><stop offset="1" stop-color="#111118"></stop></radialGradient>
@@ -392,8 +437,8 @@ button{cursor:pointer;border:0;background:none}
                   <text x="224" y="98" fill="#86efac">KING ✓</text>
                   <text x="34" y="150" fill="#fca5a5">♥ ♥ ♡</text>
                 </g>
-              </svg><span class="closed">Closed</span></div><div class="card-body"><h3>Word Bomb</h3><p>The bomb goes around the circle. Type a real word containing the letters before it blows up in your hands. Last one standing wins.</p></div></div>
-      <div class="game-card"><div class="card-art"><svg viewBox="0 0 320 180" aria-hidden="true">
+              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Word Bomb</h3><p>The bomb goes around the circle. Type a real word containing the letters before it blows up in your hands. Last one standing wins.</p></div></div>
+      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
                 <defs>
                   <radialGradient id="ldBg" cx="50%" cy="60%" r="70%"><stop offset="0" stop-color="#123325"></stop><stop offset="1" stop-color="#0b0b10"></stop></radialGradient>
                   <linearGradient id="ldDie" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"></stop><stop offset="1" stop-color="#d4d4de"></stop></linearGradient>
@@ -405,8 +450,8 @@ button{cursor:pointer;border:0;background:none}
                 <g transform="translate(112 104) rotate(8)"><rect width="44" height="44" rx="9" fill="url(#ldDie)"></rect><g fill="#15151c"><circle cx="11" cy="11" r="4"></circle><circle cx="33" cy="33" r="4"></circle><circle cx="22" cy="22" r="4"></circle></g></g>
                 <g transform="translate(150 70) rotate(-4)"><rect width="44" height="44" rx="9" fill="url(#ldDie)"></rect><circle cx="22" cy="22" r="6" fill="#ec4899"></circle></g>
                 <rect x="34" y="28" width="104" height="30" rx="15" fill="#ec4899"></rect><text x="86" y="48" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="700" font-size="14" fill="#fff">4 × fives</text>
-              </svg><span class="closed">Closed</span></div><div class="card-body"><h3>Liar&#x27;s Dice</h3><p>Everyone hides their dice. Bid on what&#x27;s under all the cups, bluff your friends, and call &quot;Liar!&quot; at the right moment.</p></div></div>
-      <div class="game-card"><div class="card-art"><svg viewBox="0 0 320 180" aria-hidden="true">
+              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Liar&#x27;s Dice</h3><p>Everyone hides their dice. Bid on what&#x27;s under all the cups, bluff your friends, and call &quot;Liar!&quot; at the right moment.</p></div></div>
+      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
                 <defs><radialGradient id="spBg" cx="40%" cy="40%" r="80%"><stop offset="0" stop-color="#2d1320"></stop><stop offset="1" stop-color="#0b0b10"></stop></radialGradient></defs>
                 <rect width="320" height="180" fill="url(#spBg)"></rect>
                 <g transform="translate(92 100)">
@@ -422,8 +467,8 @@ button{cursor:pointer;border:0;background:none}
                   <rect x="176" y="66" width="112" height="28" rx="8" fill="#181821" stroke="#fff" stroke-opacity=".12"></rect><text x="190" y="84" fill="#9c9cad" text-decoration="line-through">🚀 Space Station</text>
                   <rect x="176" y="102" width="112" height="28" rx="8" fill="rgba(244,63,94,.18)" stroke="#f43f5e"></rect><text x="190" y="120" fill="#fda4af">🏴‍☠️ Pirate Ship?</text>
                 </g>
-              </svg><span class="closed">Closed</span></div><div class="card-body"><h3>Spyfall</h3><p>Everyone knows the secret location except the spy. Ask sneaky questions, spot who&#x27;s bluffing, and vote them out.</p></div></div>
-      <div class="game-card"><div class="card-art"><svg viewBox="0 0 320 180" aria-hidden="true">
+              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Spyfall</h3><p>Everyone knows the secret location except the spy. Ask sneaky questions, spot who&#x27;s bluffing, and vote them out.</p></div></div>
+      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
                 <rect width="320" height="180" fill="#0c0b11"></rect>
                 <g font-family="Geist, system-ui, sans-serif" font-size="9" font-weight="700" text-anchor="middle" letter-spacing=".5">
                   <g fill="#23232e" stroke="#fff" stroke-opacity=".08">
@@ -438,8 +483,8 @@ button{cursor:pointer;border:0;background:none}
                   <rect x="84" y="138" width="48" height="30" rx="6" fill="#ef4444"></rect><rect x="244" y="138" width="48" height="30" rx="6" fill="#3b82f6"></rect>
                   <g fill="#e5e7eb"><text x="52" y="42">MOON</text><text x="108" y="42">KITE</text><text x="212" y="42">OWL</text><text x="52" y="80">JAM</text><text x="160" y="80">TANK</text><text x="268" y="80">WAND</text><text x="108" y="118">MAZE</text><text x="212" y="118">GEAR</text><text x="268" y="118">LAMP</text><text x="52" y="156">FROG</text><text x="160" y="156">CAPE</text><text x="212" y="156">TACO</text></g>
                 </g>
-              </svg><span class="closed">Closed</span></div><div class="card-body"><h3>Codewords</h3><p>Red vs Blue. Spymasters give one-word clues, teammates find their words, and nobody touches the assassin.</p></div></div>
-      <div class="game-card"><div class="card-art"><svg viewBox="0 0 320 180" aria-hidden="true">
+              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Codewords</h3><p>Red vs Blue. Spymasters give one-word clues, teammates find their words, and nobody touches the assassin.</p></div></div>
+      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
 <defs><radialGradient id="mlBg" cx="30%" cy="25%" r="90%"><stop offset="0" stop-color="#3a1740"></stop><stop offset="1" stop-color="#0c0b11"></stop></radialGradient></defs>
 <rect width="320" height="180" fill="url(#mlBg)"></rect>
 <g font-family="Geist, system-ui, sans-serif" font-weight="700">
@@ -451,8 +496,8 @@ button{cursor:pointer;border:0;background:none}
 <circle cx="52" cy="122" r="12" fill="#ec4899"></circle><rect x="72" y="114" width="110" height="16" rx="8" fill="#ec4899"></rect><text x="192" y="127" fill="#fff">2</text>
 <circle cx="52" cy="152" r="12" fill="#3b82f6"></circle><rect x="72" y="144" width="52" height="16" rx="8" fill="#3b82f6"></rect><text x="134" y="157" fill="#fff">1</text>
 </g>
-              </svg><span class="closed">Closed</span></div><div class="card-body"><h3>Most Likely To</h3><p>Who&#x27;s most likely to become famous? Would you rather fly or be invisible? Everyone votes in secret, then the results come out.</p></div></div>
-      <div class="game-card"><div class="card-art"><svg viewBox="0 0 320 180" aria-hidden="true">
+              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Most Likely To</h3><p>Who&#x27;s most likely to become famous? Would you rather fly or be invisible? Everyone votes in secret, then the results come out.</p></div></div>
+      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
 <defs><radialGradient id="blBg" cx="30%" cy="25%" r="90%"><stop offset="0" stop-color="#123a3a"></stop><stop offset="1" stop-color="#0c0b11"></stop></radialGradient></defs>
 <rect width="320" height="180" fill="url(#blBg)"></rect>
 <rect x="30" y="24" width="260" height="42" rx="12" fill="#181821" stroke="#fff" stroke-opacity=".12"></rect>
@@ -463,8 +508,8 @@ button{cursor:pointer;border:0;background:none}
 <rect x="30" y="120" width="124" height="30" rx="10" fill="#181821" stroke="#f43f5e"></rect><text x="92" y="140" text-anchor="middle" fill="#fda4af">flock · fooled 2</text>
 <rect x="166" y="120" width="124" height="30" rx="10" fill="#181821" stroke="#fff" stroke-opacity=".12"></rect><text x="228" y="140" text-anchor="middle" fill="#9c9cad">council</text>
 </g>
-              </svg><span class="closed">Closed</span></div><div class="card-body"><h3>Bluff</h3><p>Fill in a strange-but-true fact with a fake answer good enough to fool your friends, then try to spot the real one.</p></div></div>
-      <div class="game-card"><div class="card-art"><svg viewBox="0 0 320 180" aria-hidden="true">
+              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Bluff</h3><p>Fill in a strange-but-true fact with a fake answer good enough to fool your friends, then try to spot the real one.</p></div></div>
+      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
 <defs><radialGradient id="hmBg" cx="30%" cy="25%" r="90%"><stop offset="0" stop-color="#2a2a14"></stop><stop offset="1" stop-color="#0c0b11"></stop></radialGradient></defs>
 <rect width="320" height="180" fill="url(#hmBg)"></rect>
 <g fill="none" stroke="#c7a36b" stroke-width="5" stroke-linecap="round"><path d="M34 152h70M54 152V28h56v18"></path></g>
@@ -474,8 +519,8 @@ button{cursor:pointer;border:0;background:none}
 </g>
 <g fill="#fff" fill-opacity=".35"><rect x="158" y="116" width="20" height="3" rx="1.5"></rect><rect x="184" y="116" width="20" height="3" rx="1.5"></rect><rect x="210" y="116" width="20" height="3" rx="1.5"></rect><rect x="236" y="116" width="20" height="3" rx="1.5"></rect><rect x="262" y="116" width="20" height="3" rx="1.5"></rect></g>
 <g font-family="Geist Mono, monospace" font-size="11" font-weight="600"><text x="158" y="146" fill="#f43f5e">E  T  A</text><text x="214" y="146" fill="#22c55e">P  Z</text></g>
-              </svg><span class="closed">Closed</span></div><div class="card-body"><h3>Hangman</h3><p>Take turns guessing letters. Every hit scores and you go again, every miss grows the hangman. Solve it for the bonus.</p></div></div>
-      <div class="game-card"><div class="card-art"><svg viewBox="0 0 320 180" aria-hidden="true">
+              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Hangman</h3><p>Take turns guessing letters. Every hit scores and you go again, every miss grows the hangman. Solve it for the bonus.</p></div></div>
+      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
 <defs><radialGradient id="bgBg" cx="30%" cy="25%" r="90%"><stop offset="0" stop-color="#3a2710"></stop><stop offset="1" stop-color="#0c0b11"></stop></radialGradient></defs>
 <rect width="320" height="180" fill="url(#bgBg)"></rect>
 <g font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="14" fill="#fcd34d" text-anchor="middle"><text x="162" y="26">B</text><text x="190" y="26">I</text><text x="218" y="26">N</text><text x="246" y="26">G</text><text x="274" y="26">O</text></g>
@@ -483,8 +528,8 @@ button{cursor:pointer;border:0;background:none}
 <circle cx="76" cy="84" r="40" fill="#fff"></circle><circle cx="76" cy="84" r="28" fill="none" stroke="#f59e0b" stroke-width="4"></circle>
 <text x="76" y="92" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="22" fill="#111">G58</text>
 <rect x="30" y="140" width="92" height="26" rx="13" fill="#f59e0b"></rect><text x="76" y="158" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="13" fill="#1a1204">BINGO!</text>
-              </svg><span class="closed">Closed</span></div><div class="card-body"><h3>Bingo</h3><p>Classic 75-ball bingo with a live caller. Mark your card and smash BINGO first. The host checks every claim, so no cheating.</p></div></div>
-      <div class="game-card"><div class="card-art"><svg viewBox="0 0 320 180" aria-hidden="true">
+              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Bingo</h3><p>Classic 75-ball bingo with a live caller. Mark your card and smash BINGO first. The host checks every claim, so no cheating.</p></div></div>
+      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
 <defs><radialGradient id="wlBg" cx="50%" cy="100%" r="90%"><stop offset="0" stop-color="#2a1f52"></stop><stop offset="1" stop-color="#0c0b11"></stop></radialGradient>
 <linearGradient id="wlArc" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#60a5fa"></stop><stop offset=".5" stop-color="#ec4899"></stop><stop offset="1" stop-color="#f472b6"></stop></linearGradient></defs>
 <rect width="320" height="180" fill="url(#wlBg)"></rect>
@@ -493,8 +538,8 @@ button{cursor:pointer;border:0;background:none}
 <path d="M160 160L204 72" stroke="#fff" stroke-width="5" stroke-linecap="round"></path><circle cx="160" cy="160" r="10" fill="#fff"></circle>
 <g font-family="Geist, system-ui, sans-serif" font-weight="700" font-size="13"><text x="34" y="176" fill="#93c5fd">COLD</text><text x="252" y="176" fill="#f9a8d4">HOT</text></g>
 <rect x="104" y="14" width="112" height="28" rx="14" fill="#181821" stroke="#fff" stroke-opacity=".14"></rect><text x="160" y="33" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="700" font-size="13" fill="#fff">“lukewarm tea”</text>
-              </svg><span class="closed">Closed</span></div><div class="card-body"><h3>Wavelength</h3><p>One psychic sees a secret spot on a scale like Cold to Hot and gives a clue. Everyone slides to where they think it is.</p></div></div>
-      <div class="game-card"><div class="card-art"><svg viewBox="0 0 320 180" aria-hidden="true">
+              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Wavelength</h3><p>One psychic sees a secret spot on a scale like Cold to Hot and gives a clue. Everyone slides to where they think it is.</p></div></div>
+      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
 <defs><radialGradient id="imBg" cx="50%" cy="30%" r="90%"><stop offset="0" stop-color="#3f1422"></stop><stop offset="1" stop-color="#0c0b11"></stop></radialGradient></defs>
 <rect width="320" height="180" fill="url(#imBg)"></rect>
 <g font-family="Geist, system-ui, sans-serif" font-weight="700" font-size="12">
@@ -505,8 +550,8 @@ button{cursor:pointer;border:0;background:none}
 <rect x="132" y="146" width="56" height="22" rx="11" fill="#181821" stroke="#f43f5e"></rect><text x="160" y="161" text-anchor="middle" fill="#fda4af">round?</text>
 <rect x="226" y="146" width="56" height="22" rx="11" fill="#181821" stroke="#fff" stroke-opacity=".14"></rect><text x="254" y="161" text-anchor="middle" fill="#c9c9d6">slice</text>
 </g>
-              </svg><span class="closed">Closed</span></div><div class="card-body"><h3>Imposter</h3><p>Everyone knows the secret word except one faker. Give one-word clues, then vote out who&#x27;s bluffing.</p></div></div>
-      <div class="game-card"><div class="card-art"><svg viewBox="0 0 320 180" aria-hidden="true">
+              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Imposter</h3><p>Everyone knows the secret word except one faker. Give one-word clues, then vote out who&#x27;s bluffing.</p></div></div>
+      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
 <defs><radialGradient id="tpBg" cx="50%" cy="20%" r="90%"><stop offset="0" stop-color="#16324a"></stop><stop offset="1" stop-color="#0c0b11"></stop></radialGradient></defs>
 <rect width="320" height="180" fill="url(#tpBg)"></rect>
 <g font-family="Geist, system-ui, sans-serif" font-weight="700" font-size="11">
@@ -518,8 +563,8 @@ button{cursor:pointer;border:0;background:none}
 <g fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="3 5"><path d="M100 78h16"></path><path d="M204 78h14"></path></g>
 <g fill="#fff" fill-opacity=".5"><path d="M114 74l6 4-6 4z"></path><path d="M216 74l6 4-6 4z"></path></g>
 <text x="160" y="150" text-anchor="middle" font-family="Geist Mono, monospace" font-size="11" fill="#9c9cad">write → draw → guess → draw…</text>
-              </svg><span class="closed">Closed</span></div><div class="card-body"><h3>Telephone</h3><p>Write a prompt, draw what you&#x27;re handed, describe what you see. Then watch every chain get hilariously lost.</p></div></div>
-      <div class="game-card"><div class="card-art"><svg viewBox="0 0 320 180" aria-hidden="true">
+              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Telephone</h3><p>Write a prompt, draw what you&#x27;re handed, describe what you see. Then watch every chain get hilariously lost.</p></div></div>
+      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
 <rect width="320" height="180" fill="#0c0b11"></rect>
 <ellipse cx="160" cy="98" rx="150" ry="70" fill="#3a2616"></ellipse><ellipse cx="160" cy="98" rx="140" ry="61" fill="#15613a"></ellipse>
 <g font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="16" text-anchor="middle">
@@ -533,8 +578,8 @@ button{cursor:pointer;border:0;background:none}
 <ellipse cx="170" cy="138" rx="14" ry="5" fill="#1d4ed8"></ellipse><rect x="156" y="124" width="28" height="14" fill="#2563eb"></rect><ellipse cx="170" cy="124" rx="14" ry="5" fill="#3b82f6" stroke="#fff" stroke-dasharray="3 3"></ellipse>
 <ellipse cx="202" cy="138" rx="14" ry="5" fill="#a16207"></ellipse><rect x="188" y="130" width="28" height="8" fill="#ca8a04"></rect><ellipse cx="202" cy="130" rx="14" ry="5" fill="#facc15" stroke="#fff" stroke-dasharray="3 3"></ellipse></g>
 <text x="160" y="56" text-anchor="middle" font-family="Geist Mono, monospace" font-weight="600" font-size="12" fill="#fde68a">POT 1,240</text>
-              </svg><span class="closed">Closed</span></div><div class="card-body"><h3>Poker</h3><p>Texas Hold&#x27;em with play chips. Bluff, raise, go all in. Last player with chips wins, and nobody loses real money.</p></div></div>
-      <div class="game-card"><div class="card-art"><svg viewBox="0 0 320 180" aria-hidden="true">
+              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Poker</h3><p>Texas Hold&#x27;em with play chips. Bluff, raise, go all in. Last player with chips wins, and nobody loses real money.</p></div></div>
+      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
 <defs><radialGradient id="whBg" cx="50%" cy="40%" r="80%"><stop offset="0" stop-color="#3b2f1a"></stop><stop offset="1" stop-color="#0c0b11"></stop></radialGradient></defs>
 <rect width="320" height="180" fill="url(#whBg)"></rect>
 <rect x="92" y="18" width="32" height="32" rx="7" fill="#efe7d6"></rect>
@@ -571,8 +616,8 @@ button{cursor:pointer;border:0;background:none}
 <text x="216" y="148" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="16" fill="#1c1917">M</text>
 <path d="M144 34L144 70L180 70L180 106" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".7"></path>
 <g font-family="Geist Mono, monospace" font-weight="700" font-size="11"><rect x="246" y="30" width="54" height="20" rx="6" fill="#181821"></rect><text x="273" y="44" text-anchor="middle" fill="#f9a8d4">RACE</text><rect x="246" y="58" width="54" height="20" rx="6" fill="#181821"></rect><text x="273" y="72" text-anchor="middle" fill="#9c9cad">SNAIL</text><rect x="246" y="86" width="54" height="20" rx="6" fill="#181821"></rect><text x="273" y="100" text-anchor="middle" fill="#9c9cad" text-decoration="line-through">TRAP</text></g>
-              </svg><span class="closed">Closed</span></div><div class="card-body"><h3>Word Hunt</h3><p>Race to find words in a 4×4 letter grid by dragging across tiles. Long words score big, and words someone else also found don&#x27;t count.</p></div></div>
-      <div class="game-card"><div class="card-art"><svg viewBox="0 0 320 180" aria-hidden="true">
+              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Word Hunt</h3><p>Race to find words in a 4×4 letter grid by dragging across tiles. Long words score big, and words someone else also found don&#x27;t count.</p></div></div>
+      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
 <defs><radialGradient id="ctBg" cx="30%" cy="30%" r="90%"><stop offset="0" stop-color="#1e3a5f"></stop><stop offset="1" stop-color="#0c0b11"></stop></radialGradient></defs>
 <rect width="320" height="180" fill="url(#ctBg)"></rect>
 <rect x="24" y="44" width="72" height="72" rx="18" fill="#ec4899"></rect><text x="60" y="96" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="44" fill="#fff">B</text>
@@ -581,23 +626,23 @@ button{cursor:pointer;border:0;background:none}
 <text x="116" y="84" fill="#9c9cad">An animal</text><rect x="116" y="90" width="180" height="22" rx="7" fill="#181821" stroke="#fff" stroke-opacity=".14"></rect><text x="126" y="105" fill="#6b6b7b" text-decoration="line-through">Bear</text><text x="282" y="105" text-anchor="end" fill="#6b6b7b">same</text>
 <text x="116" y="132" fill="#9c9cad">Something cold</text><rect x="116" y="138" width="180" height="22" rx="7" fill="#181821" stroke="#22c55e"></rect><text x="126" y="153" fill="#fff">Blizzard</text><text x="282" y="153" text-anchor="end" fill="#22c55e">+1</text>
 </g>
-              </svg><span class="closed">Closed</span></div><div class="card-body"><h3>Categories</h3><p>One letter, six categories, 90 seconds. Only answers nobody else wrote score, and the table votes out the cheeky ones.</p></div></div>
-      <div class="game-card"><div class="card-art"><svg viewBox="0 0 320 180" aria-hidden="true">
+              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Categories</h3><p>One letter, six categories, 90 seconds. Only answers nobody else wrote score, and the table votes out the cheeky ones.</p></div></div>
+      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
 <defs><radialGradient id="emBg" cx="50%" cy="30%" r="90%"><stop offset="0" stop-color="#4a1d5e"></stop><stop offset="1" stop-color="#0c0b11"></stop></radialGradient></defs>
 <rect width="320" height="180" fill="url(#emBg)"></rect>
 <text x="160" y="92" text-anchor="middle" font-size="54">🦁👑</text>
 <text x="160" y="132" text-anchor="middle" font-family="Geist Mono, monospace" font-weight="700" font-size="16" letter-spacing="4" fill="#c9c9d6">T__ L__N K_NG</text>
 <rect x="110" y="146" width="100" height="22" rx="11" fill="rgba(34,197,94,.18)" stroke="#22c55e"></rect><text x="160" y="161" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="700" font-size="11" fill="#86efac">+150 got it!</text>
-              </svg><span class="closed">Closed</span></div><div class="card-body"><h3>Emoji Guess</h3><p>Movies, shows, games and sayings spelled out in emojis. Guess fast before the letter hints give it away.</p></div></div>
-      <div class="game-card"><div class="card-art"><svg viewBox="0 0 320 180" aria-hidden="true">
+              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Emoji Guess</h3><p>Movies, shows, games and sayings spelled out in emojis. Guess fast before the letter hints give it away.</p></div></div>
+      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
 <defs><radialGradient id="czBg" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#3a0d24"></stop><stop offset="1" stop-color="#050205"></stop></radialGradient></defs>
 <rect width="320" height="180" fill="url(#czBg)"></rect>
 <g transform="translate(118 44) rotate(-18)"><rect width="56" height="84" rx="8" fill="#e5484d"></rect><rect x="6" y="6" width="44" height="72" rx="22" fill="#fff" fill-opacity=".18"></rect><text x="28" y="54" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="26" fill="#fff">7</text></g>
 <g transform="translate(142 40)"><rect width="56" height="84" rx="8" fill="#111"></rect><rect x="2" y="2" width="52" height="80" rx="7" fill="none" stroke="#ff2e93" stroke-width="2"></rect><text x="28" y="54" text-anchor="middle" font-size="30">🌪</text></g>
 <g transform="translate(168 46) rotate(18)"><rect width="56" height="84" rx="8" fill="#3e8bff"></rect><rect x="6" y="6" width="44" height="72" rx="22" fill="#fff" fill-opacity=".18"></rect><text x="28" y="54" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="24" fill="#fff">+4</text></g>
 <text x="160" y="160" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="14" fill="#ff6fb5" letter-spacing="2">CHAOS RULES</text>
-              </svg><span class="closed">Closed</span></div><div class="card-body"><h3>Crazy Cards</h3><p>Last Card with chaos rules. Stack +2s and +4s, a 7 swaps hands, a 0 passes every hand along, and Tornado cards shuffle everyone&#x27;s cards.</p></div></div>
-      <div class="game-card"><div class="card-art"><svg viewBox="0 0 320 180" aria-hidden="true">
+              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Crazy Cards</h3><p>Last Card with chaos rules. Stack +2s and +4s, a 7 swaps hands, a 0 passes every hand along, and Tornado cards shuffle everyone&#x27;s cards.</p></div></div>
+      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
 <rect width="320" height="180" fill="#070407"></rect>
 <rect x="18" y="30" width="130" height="110" rx="16" fill="#ff2e93" fill-opacity=".25" stroke="#ff2e93" stroke-width="2"></rect>
 <rect x="172" y="30" width="130" height="110" rx="16" fill="#38bdf8" fill-opacity=".2" stroke="#38bdf8" stroke-width="2"></rect>
@@ -605,8 +650,8 @@ button{cursor:pointer;border:0;background:none}
 <text x="83" y="118" text-anchor="middle" font-family="Geist Mono, monospace" font-weight="800" font-size="20" fill="#fff">62%</text>
 <text x="237" y="118" text-anchor="middle" font-family="Geist Mono, monospace" font-weight="800" font-size="20" fill="#fff">38%</text>
 <text x="160" y="92" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="13" fill="#6b5b67">OR</text>
-              </svg><span class="closed">Closed</span></div><div class="card-body"><h3>Would You Rather</h3><p>Pick a side in secret, then see who agrees with you. Side with the crowd to score. Add your own questions too.</p></div></div>
-      <div class="game-card"><div class="card-art"><svg viewBox="0 0 320 180" aria-hidden="true">
+              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Would You Rather</h3><p>Pick a side in secret, then see who agrees with you. Side with the crowd to score. Add your own questions too.</p></div></div>
+      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
 <defs><radialGradient id="mfBg" cx="50%" cy="0%" r="100%"><stop offset="0" stop-color="#1e2a5e"></stop><stop offset="1" stop-color="#05050c"></stop></radialGradient></defs>
 <rect width="320" height="180" fill="url(#mfBg)"></rect>
 <circle cx="262" cy="36" r="18" fill="#fef3c7"></circle><circle cx="270" cy="30" r="16" fill="#131a3d"></circle>
@@ -618,8 +663,8 @@ button{cursor:pointer;border:0;background:none}
 <rect x="104" y="56" width="80" height="24" rx="12" fill="rgba(34,197,94,.16)" stroke="#22c55e"></rect><text x="144" y="72" text-anchor="middle" fill="#86efac">🩺 Doctor</text>
 <rect x="194" y="56" width="96" height="24" rx="12" fill="rgba(59,130,246,.16)" stroke="#3b82f6"></rect><text x="242" y="72" text-anchor="middle" fill="#93c5fd">🔎 Detective</text>
 </g>
-              </svg><span class="closed">Closed</span></div><div class="card-body"><h3>Mafia</h3><p>Secret roles, night kills and day votes. Talk it out in chat and find the Mafia before they take over the town.</p></div></div>
-      <div class="game-card"><div class="card-art"><svg viewBox="0 0 320 180" aria-hidden="true">
+              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Mafia</h3><p>Secret roles, night kills and day votes. Talk it out in chat and find the Mafia before they take over the town.</p></div></div>
+      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
 <rect width="320" height="180" fill="#05060a"></rect>
 <rect x="30" y="30" width="170" height="110" fill="#2a3140"></rect><rect x="200" y="70" width="70" height="36" fill="#232936"></rect><rect x="270" y="40" width="40" height="100" fill="#2a3140"></rect>
 <defs><radialGradient id="cmV" cx="115" cy="88" r="120" gradientUnits="userSpaceOnUse"><stop offset=".55" stop-color="#000" stop-opacity="0"></stop><stop offset="1" stop-color="#000" stop-opacity=".9"></stop></radialGradient></defs>
@@ -630,8 +675,8 @@ button{cursor:pointer;border:0;background:none}
 <rect x="0" y="0" width="320" height="180" fill="url(#cmV)"></rect>
 <rect x="206" y="12" width="102" height="12" rx="6" fill="#181821" stroke="#fff" stroke-opacity=".2"></rect><rect x="206" y="12" width="60" height="12" rx="6" fill="#22c55e"></rect>
 <text x="16" y="166" font-family="Geist Mono, monospace" font-weight="800" font-size="11" fill="#fda4af">IMPOSTOR AMONG YOU</text>
-              </svg><span class="closed">Closed</span></div><div class="card-body"><h3>Crewmates</h3><p>Do tasks around the ship while a hidden impostor hunts the crew. Report bodies, call emergency meetings and vote them out.</p></div></div>
-      <div class="game-card"><div class="card-art"><svg viewBox="0 0 320 180" aria-hidden="true">
+              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Crewmates</h3><p>Do tasks around the ship while a hidden impostor hunts the crew. Report bodies, call emergency meetings and vote them out.</p></div></div>
+      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
                 <rect width="320" height="180" fill="#0b0b10"></rect>
                 <g>
                   <rect x="30" y="26" width="260" height="22" rx="8" fill="#181821"></rect><rect x="30" y="26" width="210" height="22" rx="8" fill="rgba(34,197,94,.3)"></rect><circle cx="240" cy="37" r="9" fill="#22c55e"></circle>
@@ -643,8 +688,8 @@ button{cursor:pointer;border:0;background:none}
                   <rect x="54" y="148" width="24" height="20" rx="4"></rect><rect x="82" y="148" width="130" height="20" rx="4"></rect><rect x="216" y="148" width="24" height="20" rx="4"></rect>
                 </g>
                 <text x="258" y="102" font-family="Geist Mono, monospace" font-size="11" fill="#9c9cad" text-anchor="end">87 wpm</text>
-              </svg><span class="closed">Closed</span></div><div class="card-body"><h3>Type Race</h3><p>Everyone types the same passage at the same time. Watch the progress bars race, and see who has the fastest fingers.</p></div></div>
-      <div class="game-card"><div class="card-art"><svg viewBox="0 0 320 180" aria-hidden="true">
+              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Type Race</h3><p>Everyone types the same passage at the same time. Watch the progress bars race, and see who has the fastest fingers.</p></div></div>
+      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
 <rect width="320" height="180" fill="#0a0a0f"></rect>
 <rect x="0" y="0" width="320" height="180" fill="#ef4444" fill-opacity=".16"></rect>
 <rect x="40" y="26" width="240" height="128" fill="#0a0a0f" stroke="#f87171" stroke-width="3"></rect>
@@ -654,8 +699,8 @@ button{cursor:pointer;border:0;background:none}
 </g>
 <g fill="#f472b6"><circle cx="100" cy="100" r="5"></circle><circle cx="215" cy="100" r="5"></circle><circle cx="150" cy="70" r="5"></circle></g>
 <text x="160" y="18" text-anchor="middle" font-family="Geist Mono, monospace" font-weight="600" font-size="11" fill="#fca5a5">ZONE CLOSING IN 3</text>
-              </svg><span class="closed">Closed</span></div><div class="card-body"><h3>Snake Royale</h3><p>Up to 8 snakes in one arena while the danger zone closes in. Stay inside, cut people off, be the last one left.</p></div></div>
-      <div class="game-card"><div class="card-art"><svg viewBox="0 0 320 180" aria-hidden="true">
+              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Snake Royale</h3><p>Up to 8 snakes in one arena while the danger zone closes in. Stay inside, cut people off, be the last one left.</p></div></div>
+      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
                 <defs><radialGradient id="rpBg" cx="50%" cy="50%" r="70%"><stop offset="0" stop-color="#1f1a3d"></stop><stop offset="1" stop-color="#0b0b10"></stop></radialGradient></defs>
                 <rect width="320" height="180" fill="url(#rpBg)"></rect>
                 <g fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="2"><path d="M40 40h40v30h30M40 100h40v-30M40 140h40v-20h30v-50M110 70h40v30h40"></path></g>
@@ -663,8 +708,8 @@ button{cursor:pointer;border:0;background:none}
                   <text x="200" y="80">🪨</text><text x="248" y="120">📄</text><text x="196" y="150">✂️</text>
                 </g>
                 <text x="262" y="56" font-size="28" text-anchor="middle">🏆</text>
-              </svg><span class="closed">Closed</span></div><div class="card-body"><h3>RPS Tournament</h3><p>A knockout Rock Paper Scissors bracket. Best of 3 each match, everyone throws at once, and one person takes the trophy.</p></div></div>
-      <div class="game-card"><div class="card-art"><svg viewBox="0 0 320 180" aria-hidden="true">
+              </svg><span class="tg">Closed</span></div><div class="bd"><h3>RPS Tournament</h3><p>A knockout Rock Paper Scissors bracket. Best of 3 each match, everyone throws at once, and one person takes the trophy.</p></div></div>
+      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
                 <defs>
                   <pattern id="snGrid" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#fff" fill-opacity=".03"></rect><rect x="10" y="10" width="10" height="10" fill="#fff" fill-opacity=".03"></rect></pattern>
                   <filter id="snGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"></feGaussianBlur></filter>
@@ -675,8 +720,8 @@ button{cursor:pointer;border:0;background:none}
                 <g fill="#22c55e"><rect x="142" y="142" width="16" height="16" rx="4"></rect><rect x="162" y="142" width="16" height="16" rx="4"></rect><rect x="182" y="142" width="16" height="16" rx="4"></rect><rect x="202" y="140" width="18" height="18" rx="5"></rect></g>
                 <circle cx="150" cy="72" r="6" fill="#f472b6" filter="url(#snGlow)"></circle><circle cx="150" cy="72" r="5" fill="#f472b6"></circle>
                 <circle cx="270" cy="130" r="5" fill="#f472b6"></circle>
-              </svg><span class="closed">Closed</span></div><div class="card-body"><h3>Snake Battle</h3><p>Up to four snakes on one board. Eat to grow, cut each other off, and be the last snake slithering. First to 3 rounds.</p></div></div>
-      <div class="game-card"><div class="card-art"><svg viewBox="0 0 320 180" aria-hidden="true">
+              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Snake Battle</h3><p>Up to four snakes on one board. Eat to grow, cut each other off, and be the last snake slithering. First to 3 rounds.</p></div></div>
+      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
                 <rect width="320" height="180" fill="#0c0b11"></rect>
                 <g transform="translate(70 18) rotate(0)">
                   <g fill="#d9d4ec"><rect x="0" y="0" width="36" height="36"></rect><rect x="72" y="0" width="36" height="36"></rect><rect x="144" y="0" width="36" height="36"></rect><rect x="36" y="36" width="36" height="36"></rect><rect x="108" y="36" width="36" height="36"></rect><rect x="0" y="72" width="36" height="36"></rect><rect x="72" y="72" width="36" height="36"></rect><rect x="144" y="72" width="36" height="36"></rect><rect x="36" y="108" width="36" height="36"></rect><rect x="108" y="108" width="36" height="36"></rect></g>
@@ -686,15 +731,15 @@ button{cursor:pointer;border:0;background:none}
                     <text x="90" y="64" fill="#fff" stroke="#000" stroke-width="1">♛</text><text x="126" y="28" fill="#15121f">♚</text><text x="54" y="100" fill="#15121f">♞</text><text x="162" y="136" fill="#fff" stroke="#000" stroke-width="1">♜</text><text x="18" y="136" fill="#fff" stroke="#000" stroke-width="1">♔</text>
                   </g>
                 </g>
-              </svg><span class="closed">Closed</span></div><div class="card-body"><h3>Chess</h3><p>The real thing, with 10-minute clocks, legal-move hints, draw offers and rematches. Everyone else in the room can watch.</p></div></div>
-      <div class="game-card"><div class="card-art"><svg viewBox="0 0 320 180" aria-hidden="true">
+              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Chess</h3><p>The real thing, with 10-minute clocks, legal-move hints, draw offers and rematches. Everyone else in the room can watch.</p></div></div>
+      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
 <rect width="320" height="180" fill="#6b4f3a"></rect>
 <rect x="36" y="0" width="36" height="36" fill="#3a2a1f"></rect><rect x="108" y="0" width="36" height="36" fill="#3a2a1f"></rect><rect x="180" y="0" width="36" height="36" fill="#3a2a1f"></rect><rect x="252" y="0" width="36" height="36" fill="#3a2a1f"></rect><rect x="0" y="36" width="36" height="36" fill="#3a2a1f"></rect><rect x="72" y="36" width="36" height="36" fill="#3a2a1f"></rect><rect x="144" y="36" width="36" height="36" fill="#3a2a1f"></rect><rect x="216" y="36" width="36" height="36" fill="#3a2a1f"></rect><rect x="288" y="36" width="36" height="36" fill="#3a2a1f"></rect><rect x="36" y="72" width="36" height="36" fill="#3a2a1f"></rect><rect x="108" y="72" width="36" height="36" fill="#3a2a1f"></rect><rect x="180" y="72" width="36" height="36" fill="#3a2a1f"></rect><rect x="252" y="72" width="36" height="36" fill="#3a2a1f"></rect><rect x="0" y="108" width="36" height="36" fill="#3a2a1f"></rect><rect x="72" y="108" width="36" height="36" fill="#3a2a1f"></rect><rect x="144" y="108" width="36" height="36" fill="#3a2a1f"></rect><rect x="216" y="108" width="36" height="36" fill="#3a2a1f"></rect><rect x="288" y="108" width="36" height="36" fill="#3a2a1f"></rect><rect x="36" y="144" width="36" height="36" fill="#3a2a1f"></rect><rect x="108" y="144" width="36" height="36" fill="#3a2a1f"></rect><rect x="180" y="144" width="36" height="36" fill="#3a2a1f"></rect><rect x="252" y="144" width="36" height="36" fill="#3a2a1f"></rect>
 <circle cx="54" cy="18" r="13" fill="#e5e7eb" stroke="#000" stroke-opacity=".35" stroke-width="2"></circle><circle cx="126" cy="18" r="13" fill="#e5e7eb" stroke="#000" stroke-opacity=".35" stroke-width="2"></circle><circle cx="270" cy="18" r="13" fill="#e5e7eb" stroke="#000" stroke-opacity=".35" stroke-width="2"></circle><circle cx="18" cy="54" r="13" fill="#e5e7eb" stroke="#000" stroke-opacity=".35" stroke-width="2"></circle><circle cx="162" cy="54" r="13" fill="#e5e7eb" stroke="#000" stroke-opacity=".35" stroke-width="2"></circle><circle cx="126" cy="90" r="13" fill="#ef4444" stroke="#000" stroke-opacity=".35" stroke-width="2"></circle><circle cx="198" cy="126" r="13" fill="#ef4444" stroke="#000" stroke-opacity=".35" stroke-width="2"></circle><circle cx="54" cy="162" r="13" fill="#ef4444" stroke="#000" stroke-opacity=".35" stroke-width="2"></circle><circle cx="270" cy="162" r="13" fill="#ef4444" stroke="#000" stroke-opacity=".35" stroke-width="2"></circle><circle cx="306" cy="126" r="13" fill="#ef4444" stroke="#000" stroke-opacity=".35" stroke-width="2"></circle>
 <text x="126" y="97" text-anchor="middle" font-size="14" fill="#7f1d1d">♛</text>
 <path d="M126 90L162 54L198 90" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="5 5" stroke-linecap="round"></path>
-              </svg><span class="closed">Closed</span></div><div class="card-body"><h3>Checkers</h3><p>Classic draughts. Jump your opponent&#x27;s pieces, chain multi-jumps, and crown kings. Captures are mandatory.</p></div></div>
-      <div class="game-card"><div class="card-art"><svg viewBox="0 0 320 180" aria-hidden="true">
+              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Checkers</h3><p>Classic draughts. Jump your opponent&#x27;s pieces, chain multi-jumps, and crown kings. Captures are mandatory.</p></div></div>
+      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
 <rect width="320" height="180" fill="#0c0b11"></rect>
 <rect x="100" y="12" width="52" height="52" rx="6" fill="#181821" stroke="#fff" stroke-opacity=".1" stroke-width="1"></rect>
 <g stroke="#fff" stroke-opacity=".12"><path d="M117.33333333333333 16V60M134.66666666666666 16V60M104 29.333333333333332H148M104 46.666666666666664H148"></path></g>
@@ -717,8 +762,8 @@ button{cursor:pointer;border:0;background:none}
 <text x="126.0" y="52.0" text-anchor="middle" font-size="40" fill="#ff5b3a" font-family="Geist, system-ui, sans-serif">✕</text>
 <text x="238.0" y="163.0" text-anchor="middle" font-size="38" fill="#4d8dff" font-family="Geist, system-ui, sans-serif">◯</text>
 <g font-family="Geist, system-ui, sans-serif" font-size="12" font-weight="700"><text x="165" y="83" fill="#ff5b3a">✕</text><text x="182" y="100" fill="#4d8dff">◯</text><text x="199" y="83" fill="#ff5b3a">✕</text></g>
-              </svg><span class="closed">Closed</span></div><div class="card-body"><h3>Ultimate Tic-Tac-Toe</h3><p>Tic-tac-toe inside tic-tac-toe. The square you pick sends your opponent to that board, so every move is a trap.</p></div></div>
-      <div class="game-card"><div class="card-art"><svg viewBox="0 0 320 180" aria-hidden="true">
+              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Ultimate Tic-Tac-Toe</h3><p>Tic-tac-toe inside tic-tac-toe. The square you pick sends your opponent to that board, so every move is a trap.</p></div></div>
+      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
 <rect width="320" height="180" fill="#0c0b11"></rect>
 <rect x="92" y="22" width="28" height="28" rx="5" fill="#ff5b3a" fill-opacity=".35"></rect>
 <rect x="128" y="22" width="28" height="28" rx="5" fill="#ff5b3a" fill-opacity=".35"></rect>
@@ -776,8 +821,8 @@ button{cursor:pointer;border:0;background:none}
 <circle cx="160" cy="162" r="5" fill="#fff"></circle>
 <circle cx="196" cy="162" r="5" fill="#fff"></circle>
 <circle cx="232" cy="162" r="5" fill="#fff"></circle>
-              </svg><span class="closed">Closed</span></div><div class="card-body"><h3>Dots &amp; Boxes</h3><p>Take turns drawing lines between dots. Close a box to claim it and go again. Don&#x27;t hand your opponent a chain.</p></div></div>
-      <div class="game-card"><div class="card-art"><svg viewBox="0 0 320 180" aria-hidden="true">
+              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Dots &amp; Boxes</h3><p>Take turns drawing lines between dots. Close a box to claim it and go again. Don&#x27;t hand your opponent a chain.</p></div></div>
+      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
                 <defs>
                   <radialGradient id="c4Bg" cx="50%" cy="100%" r="80%"><stop offset="0" stop-color="#172a6b"></stop><stop offset="1" stop-color="#0b0b11"></stop></radialGradient>
                   <linearGradient id="c4Board" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b4fd8"></stop><stop offset="1" stop-color="#1d3aa8"></stop></linearGradient>
@@ -795,8 +840,8 @@ button{cursor:pointer;border:0;background:none}
                 <g fill="url(#c4R)"><circle cx="120" cy="110" r="10"></circle><circle cx="120" cy="136" r="10"></circle><circle cx="172" cy="110" r="10"></circle><circle cx="146" cy="162" r="10"></circle><circle cx="94" cy="162" r="10"></circle><circle cx="198" cy="110" r="10"></circle></g>
                 <g fill="url(#c4Y)"><circle cx="146" cy="136" r="10"></circle><circle cx="172" cy="136" r="10"></circle><circle cx="198" cy="136" r="10"></circle><circle cx="172" cy="84" r="10"></circle><circle cx="120" cy="162" r="10"></circle><circle cx="172" cy="162" r="10"></circle><circle cx="198" cy="162" r="10"></circle><circle cx="224" cy="162" r="10"></circle></g>
                 <circle cx="224" cy="16" r="10" fill="url(#c4R)"></circle>
-              </svg><span class="closed">Closed</span></div><div class="card-body"><h3>Connect 4</h3><p>Drop your discs and get four in a row, across, down or diagonal. Easy to learn, and it gets tense fast.</p></div></div>
-      <div class="game-card"><div class="card-art"><svg viewBox="0 0 320 180" aria-hidden="true">
+              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Connect 4</h3><p>Drop your discs and get four in a row, across, down or diagonal. Easy to learn, and it gets tense fast.</p></div></div>
+      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
                 <defs>
                   <pattern id="bsGrid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#78a0dc" stroke-opacity=".14"></path></pattern>
                   <radialGradient id="bsHit"><stop offset="0" stop-color="#fff"></stop><stop offset=".3" stop-color="#ff5b3a"></stop><stop offset="1" stop-color="#ff5b3a" stop-opacity="0"></stop></radialGradient>
@@ -812,8 +857,8 @@ button{cursor:pointer;border:0;background:none}
                 <circle cx="196" cy="112" r="20" fill="url(#bsHit)"></circle>
                 <circle cx="100" cy="114" r="16" fill="url(#bsHit)"></circle>
                 <g fill="#a0bef0" fill-opacity=".5"><circle cx="270" cy="130" r="3"></circle><circle cx="40" cy="50" r="3"></circle><circle cx="290" cy="150" r="3"></circle><circle cx="60" cy="160" r="3"></circle></g>
-              </svg><span class="closed">Closed</span></div><div class="card-body"><h3>Battleship</h3><p>Hide five ships on a 10×10 grid, then take turns calling shots. Sink their whole fleet before they sink yours.</p></div></div>
-      <div class="game-card"><div class="card-art"><svg viewBox="0 0 320 180" aria-hidden="true">
+              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Battleship</h3><p>Hide five ships on a 10×10 grid, then take turns calling shots. Sink their whole fleet before they sink yours.</p></div></div>
+      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
                 <defs>
                   <pattern id="trGrid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#fff" stroke-opacity=".05"></path></pattern>
                   <filter id="trGlow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"></feGaussianBlur></filter>
@@ -828,8 +873,8 @@ button{cursor:pointer;border:0;background:none}
                 </g>
                 <rect x="222" y="66" width="12" height="12" rx="3" fill="#fff"></rect>
                 <rect x="202" y="94" width="12" height="12" rx="3" fill="#fff"></rect>
-              </svg><span class="closed">Closed</span></div><div class="card-body"><h3>Light Cycles</h3><p>Tron-style. You leave a wall wherever you drive. Box your opponent in and make them crash first. It speeds up the longer a round goes.</p></div></div>
-      <div class="game-card"><div class="card-art"><svg viewBox="0 0 320 180" aria-hidden="true">
+              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Light Cycles</h3><p>Tron-style. You leave a wall wherever you drive. Box your opponent in and make them crash first. It speeds up the longer a round goes.</p></div></div>
+      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
                 <defs>
                   <pattern id="arGrid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#fff" stroke-opacity=".04"></path></pattern>
                   <filter id="arGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter>
@@ -845,8 +890,8 @@ button{cursor:pointer;border:0;background:none}
                 <circle cx="254" cy="56" r="11" fill="#4d8dff"></circle>
                 <rect x="234" y="53" width="12" height="6" rx="2" fill="#d9dbe0" transform="rotate(8 254 56)"></rect>
                 <rect x="40" y="152" width="60" height="5" rx="2.5" fill="#1d1d28"></rect><rect x="40" y="152" width="42" height="5" rx="2.5" fill="#22c55e"></rect>
-              </svg><span class="closed">Closed</span></div><div class="card-body"><h3>Arena</h3><p>A top-down shooter. Strafe behind cover, dash through bullets, and get five eliminations before they do.</p></div></div>
-      <div class="game-card"><div class="card-art"><svg viewBox="0 0 320 180" aria-hidden="true">
+              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Arena</h3><p>A top-down shooter. Strafe behind cover, dash through bullets, and get five eliminations before they do.</p></div></div>
+      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
 <rect width="320" height="180" fill="#07120c"></rect>
 <defs><linearGradient id="gfG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f7a3f"></stop><stop offset="1" stop-color="#15602f"></stop></linearGradient></defs>
 <path d="M24 30H180V100H296V156H130V86H24Z" fill="url(#gfG)" stroke="#8b5a2b" stroke-width="7" stroke-linejoin="round"></path>
@@ -855,8 +900,8 @@ button{cursor:pointer;border:0;background:none}
 <path d="M60 58C110 58 150 60 156 110S200 132 250 130" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.5" stroke-dasharray="5 7" stroke-linecap="round"></path>
 <circle cx="60" cy="58" r="7" fill="#fff" stroke="#ff5b3a" stroke-width="3"></circle>
 <circle cx="150" cy="140" r="7" fill="#fff" stroke="#4d8dff" stroke-width="3"></circle>
-              </svg><span class="closed">Closed</span></div><div class="card-body"><h3>Mini Golf</h3><p>Six holes of putt-putt with walls, bumpers and dog-legs. Drag back to aim, let go to putt. Fewest strokes wins.</p></div></div>
-      <div class="game-card"><div class="card-art"><svg viewBox="0 0 320 180" aria-hidden="true">
+              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Mini Golf</h3><p>Six holes of putt-putt with walls, bumpers and dog-legs. Drag back to aim, let go to putt. Fewest strokes wins.</p></div></div>
+      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
 <defs><filter id="hkGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter></defs>
 <rect width="320" height="180" fill="#0a0e1a"></rect>
 <rect x="14" y="14" width="292" height="152" rx="22" fill="#0f172a" stroke="#38bdf8" stroke-opacity=".35" stroke-width="3"></rect>
@@ -866,8 +911,8 @@ button{cursor:pointer;border:0;background:none}
 <circle cx="250" cy="72" r="20" fill="#4d8dff" filter="url(#hkGlow)" opacity=".6"></circle><circle cx="250" cy="72" r="18" fill="#4d8dff"></circle><circle cx="250" cy="72" r="8" fill="#b4cdff"></circle>
 <path d="M110 96L150 82" stroke="#fff" stroke-opacity=".25" stroke-width="6" stroke-linecap="round"></path>
 <circle cx="164" cy="78" r="10" fill="#f8fafc"></circle>
-              </svg><span class="closed">Closed</span></div><div class="card-body"><h3>Air Hockey</h3><p>Fast table hockey with real puck physics. Guard your goal, bank shots off the walls, and first to 7 wins.</p></div></div>
-      <div class="game-card"><div class="card-art"><svg viewBox="0 0 320 180" aria-hidden="true">
+              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Air Hockey</h3><p>Fast table hockey with real puck physics. Guard your goal, bank shots off the walls, and first to 7 wins.</p></div></div>
+      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
 <defs><pattern id="tkGrid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#fff" stroke-opacity=".04"></path></pattern></defs>
 <rect width="320" height="180" fill="#0d0e11"></rect><rect width="320" height="180" fill="url(#tkGrid)"></rect>
 <g fill="#1b1e25" stroke="#2c3039" stroke-width="2"><rect x="140" y="20" width="16" height="70"></rect><rect x="200" y="100" width="80" height="16"></rect><rect x="60" y="120" width="70" height="16"></rect></g>
@@ -875,15 +920,15 @@ button{cursor:pointer;border:0;background:none}
 <circle cx="252" cy="86" r="5" fill="#fff"></circle><circle cx="252" cy="86" r="9" fill="#f97316" fill-opacity=".35"></circle>
 <g transform="translate(62 76) rotate(18)"><rect x="-19" y="-19" width="38" height="8" fill="#1f2127"></rect><rect x="-19" y="11" width="38" height="8" fill="#1f2127"></rect><rect x="-16" y="-13" width="32" height="26" rx="5" fill="#f97316"></rect><rect x="0" y="-4" width="30" height="8" fill="#e5e7eb"></rect><circle r="8" fill="#f97316" stroke="#000" stroke-opacity=".3" stroke-width="3"></circle></g>
 <g transform="translate(264 136) rotate(200)"><rect x="-19" y="-19" width="38" height="8" fill="#1f2127"></rect><rect x="-19" y="11" width="38" height="8" fill="#1f2127"></rect><rect x="-16" y="-13" width="32" height="26" rx="5" fill="#22c55e"></rect><rect x="0" y="-4" width="30" height="8" fill="#e5e7eb"></rect><circle r="8" fill="#22c55e" stroke="#000" stroke-opacity=".3" stroke-width="3"></circle></g>
-              </svg><span class="closed">Closed</span></div><div class="card-body"><h3>Tank Duel</h3><p>Drive, aim and fire shells that bounce off the walls. One hit wins the round, and your own ricochets can take you out.</p></div></div>
-      <div class="game-card"><div class="card-art"><svg viewBox="0 0 320 180" aria-hidden="true">
+              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Tank Duel</h3><p>Drive, aim and fire shells that bounce off the walls. One hit wins the round, and your own ricochets can take you out.</p></div></div>
+      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
 <rect width="320" height="180" fill="#0c0b11"></rect>
 <rect x="18" y="22" width="136" height="136" rx="18" fill="#7f1d1d"></rect><text x="86" y="96" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="17" fill="#fff">Wait…</text>
 <rect x="166" y="22" width="136" height="136" rx="18" fill="#16a34a"></rect><text x="234" y="98" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="800" font-size="26" fill="#fff">CLICK!</text>
 <text x="234" y="128" text-anchor="middle" font-family="Geist Mono, monospace" font-weight="600" font-size="14" fill="#dcfce7">187 ms</text>
 <path d="M240 58l-10 18h10l-6 16 16-22h-10l6-12z" fill="#fef08a"></path>
-              </svg><span class="closed">Closed</span></div><div class="card-body"><h3>Reaction Duel</h3><p>Wait for green, then click before your friend does. Jump the gun or fall for a fake-out and you lose the round.</p></div></div>
-      <div class="game-card"><div class="card-art"><svg viewBox="0 0 320 180" aria-hidden="true">
+              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Reaction Duel</h3><p>Wait for green, then click before your friend does. Jump the gun or fall for a fake-out and you lose the round.</p></div></div>
+      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
 <rect width="320" height="180" fill="#0c0b11"></rect>
 <rect x="40" y="20" width="22" height="22" rx="3" fill="#3f7d3a"></rect>
 <rect x="64" y="20" width="22" height="22" rx="3" fill="#468c40"></rect>
@@ -954,8 +999,8 @@ button{cursor:pointer;border:0;background:none}
 <rect x="256" y="140" width="22" height="22" rx="3" fill="#3f7d3a"></rect>
 <text x="195" y="66" text-anchor="middle" font-size="13">🚩</text><text x="219" y="42" text-anchor="middle" font-size="13">🚩</text>
 <rect x="40" y="166" width="120" height="6" rx="3" fill="#ff5b3a"></rect><rect x="170" y="166" width="70" height="6" rx="3" fill="#4d8dff"></rect>
-              </svg><span class="closed">Closed</span></div><div class="card-body"><h3>Minesweeper Race</h3><p>You both get the exact same minefield. Clear it faster than your friend, and don&#x27;t hit a mine. First to 3 rounds.</p></div></div>
-      <div class="game-card"><div class="card-art"><svg viewBox="0 0 320 180" aria-hidden="true">
+              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Minesweeper Race</h3><p>You both get the exact same minefield. Clear it faster than your friend, and don&#x27;t hit a mine. First to 3 rounds.</p></div></div>
+      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
 <rect width="320" height="180" fill="#07070c"></rect>
 <defs><radialGradient id="suP"><stop offset="0" stop-color="#3b2f24"></stop><stop offset="1" stop-color="#231b14"></stop></radialGradient></defs>
 <circle cx="160" cy="92" r="78" fill="url(#suP)" stroke="#f87171" stroke-width="5"></circle>
@@ -965,8 +1010,8 @@ button{cursor:pointer;border:0;background:none}
 <circle cx="236" cy="60" r="16" fill="#22c55e" opacity=".55"></circle><circle cx="190" cy="130" r="16" fill="#facc15"></circle><circle cx="185" cy="124" r="5" fill="#fff" fill-opacity=".3"></circle></g>
 <path d="M92 96h18M88 88h14M88 104h14" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"></path>
 <g fill="#fff"><rect x="140" y="80" width="3" height="3"></rect><rect x="146" y="102" width="3" height="3"></rect><rect x="138" y="96" width="3" height="3"></rect></g>
-              </svg><span class="closed">Closed</span></div><div class="card-body"><h3>Sumo</h3><p>Heavy pucks on a shrinking platform. Shove your friends off the edge and dash for the big hits. Last one standing wins.</p></div></div>
-      <div class="game-card"><div class="card-art"><svg viewBox="0 0 320 180" aria-hidden="true">
+              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Sumo</h3><p>Heavy pucks on a shrinking platform. Shove your friends off the edge and dash for the big hits. Last one standing wins.</p></div></div>
+      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
 <rect width="320" height="180" fill="#2f6b2a"></rect>
 <path d="M60 90C60 40 140 30 180 40S300 50 290 100 220 160 150 150 60 140 60 90Z" fill="none" stroke="#dc2626" stroke-width="40"></path>
 <path d="M60 90C60 40 140 30 180 40S300 50 290 100 220 160 150 150 60 140 60 90Z" fill="none" stroke="#3f3f46" stroke-width="32"></path>
@@ -975,8 +1020,8 @@ button{cursor:pointer;border:0;background:none}
 <g transform="translate(150 42) rotate(4)"><rect x="-12" y="-7" width="26" height="14" rx="4" fill="#ff5b3a"></rect><rect x="4" y="-5" width="5" height="10" fill="#fff" fill-opacity=".7"></rect></g>
 <g transform="translate(118 46) rotate(-8)"><rect x="-12" y="-7" width="26" height="14" rx="4" fill="#4d8dff"></rect><rect x="4" y="-5" width="5" height="10" fill="#fff" fill-opacity=".7"></rect></g>
 <rect x="12" y="12" width="70" height="24" rx="5" fill="rgba(0,0,0,.55)"></rect><text x="47" y="29" text-anchor="middle" font-family="Geist, system-ui, sans-serif" font-weight="700" font-size="12" fill="#fff">Lap 2 / 3</text>
-              </svg><span class="closed">Closed</span></div><div class="card-body"><h3>Kart Racing</h3><p>Three laps around a twisty circuit with up to six karts. Arrow keys, WASD, or push the touch stick where you want to go.</p></div></div>
-      <div class="game-card"><div class="card-art"><svg viewBox="0 0 320 180" aria-hidden="true">
+              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Kart Racing</h3><p>Three laps around a twisty circuit with up to six karts. Arrow keys, WASD, or push the touch stick where you want to go.</p></div></div>
+      <div class="gc"><div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
                 <defs><filter id="pgGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"></feGaussianBlur></filter></defs>
                 <rect width="320" height="180" fill="#09090d"></rect>
                 <path d="M160 0V180" stroke="#fff" stroke-opacity=".1" stroke-width="2" stroke-dasharray="7 9"></path>
@@ -987,242 +1032,453 @@ button{cursor:pointer;border:0;background:none}
                 <rect x="291" y="92" width="7" height="44" rx="3.5" fill="#4d8dff"></rect>
                 <circle cx="146" cy="96" r="3" fill="#fff" opacity=".08"></circle><circle cx="162" cy="99" r="3.5" fill="#fff" opacity=".16"></circle>
                 <circle cx="182" cy="103" r="6" fill="#fff" filter="url(#pgGlow)"></circle><circle cx="182" cy="103" r="5" fill="#fff"></circle>
-              </svg><span class="closed">Closed</span></div><div class="card-body"><h3>Pong</h3><p>The original paddle game. Hit the ball near the edge of your paddle to angle it. It gets faster every rally. First to 7.</p></div></div>
+              </svg><span class="tg">Closed</span></div><div class="bd"><h3>Pong</h3><p>The original paddle game. Hit the ball near the edge of your paddle to angle it. It gets faster every rally. First to 7.</p></div></div>
     </div>
   </section>
 
-  <section class="orbit">
-    <div class="coin" id="coin" title="Flip it">O</div>
-    <p class="coin-note" id="coinNote"></p>
-    <span class="tag"><i></i>OFFLINE</span>
-    <h2><span>ORBIT</span></h2>
-    <p>The OXID Casino remaster. Play coins only, nothing real, ever. It's closed too. Every balance is now zero, which honestly is where most of you were anyway.</p>
-    <div class="chips">
-      <span class="chip">Crash</span>
-      <span class="chip">Plinko</span>
-      <span class="chip">Mines</span>
-      <span class="chip">Blackjack</span>
-      <span class="chip">Roulette</span>
-      <span class="chip">Slots</span>
-      <span class="chip">Cases</span>
-      <span class="chip">Keno</span>
-      <span class="chip">Limbo</span>
-      <span class="chip">Coinflip</span>
-      <span class="chip">Wheel</span>
-      <span class="chip">Baccarat</span>
-      <span class="chip">Chicken Cross</span>
-      <span class="chip">Hilo</span>
-      <span class="chip">Dice</span>
-      <span class="chip">Mines Battle</span>
-      <span class="chip">Blackjack Tournaments</span>
+  <section class="s" id="orbit">
+    <div class="sh rv"><p class="eyebrow">orbitcsno.xyz</p><h2 class="h2">The house<br><span class="g">finally lost.</span></h2></div>
+    <div class="panel orb rv">
+      <div class="coin" id="coin" title="Flip it">O</div>
+      <p class="coinn" id="coinn">flip it</p>
+      <span class="tag"><i></i>OFFLINE</span>
+      <h3>ORBIT</h3>
+      <p>The OXID Casino remaster. Play coins only, nothing real, ever. It's closed too. Every balance is zero now, which is where most of you were anyway.</p>
+      <div class="chips">
+        <span class="chip">Crash</span>
+        <span class="chip">Plinko</span>
+        <span class="chip">Mines</span>
+        <span class="chip">Blackjack</span>
+        <span class="chip">Roulette</span>
+        <span class="chip">Slots</span>
+        <span class="chip">Cases</span>
+        <span class="chip">Keno</span>
+        <span class="chip">Limbo</span>
+        <span class="chip">Coinflip</span>
+        <span class="chip">Wheel</span>
+        <span class="chip">Baccarat</span>
+        <span class="chip">Chicken Cross</span>
+        <span class="chip">Hilo</span>
+        <span class="chip">Dice</span>
+        <span class="chip">Mines Battle</span>
+        <span class="chip">Blackjack Tournaments</span>
+      </div>
     </div>
   </section>
 
-  <footer class="foot">
-    <a class="brand" href="#top"><i class="brand-mark"></i><span>OXID<b>PVP</b></span></a>
-    <span>Sep 23 to Dec 17, 2026. Made by xander.</span>
-    <span>Still making stuff at <a class="l" href="https://xqnder.xyz">xqnder.xyz</a></span>
-  </footer>
+  <section class="s" id="numbers">
+    <div class="sh rv"><p class="eyebrow">By the numbers</p><h2 class="h2">Every update,<br><span class="g">counted.</span></h2></div>
+    <div class="dash">
+      <div class="panel stat p rv"><small>Games on OXIDPVP</small><b data-to="43">0</b><em>2 to 10 players each</em></div>
+      <div class="panel stat p rv"><small>Days OXIDPVP was up</small><b data-to="85">0</b><em>Sep 23 to Dec 17</em></div>
+      <div class="panel stat v rv"><small>Days Orbit was up</small><b data-to="77">0</b><em>Oct 1 to Dec 17</em></div>
+      <div class="panel stat rv"><small>Updates shipped</small><b data-to="118">0</b><em>across both sites</em></div>
+      <div class="panel chart rv" id="chart">
+        <div class="top"><div>Updates per day<span>from the commit history</span></div><div class="legend"><span><i style="background:var(--pink)"></i>OXIDPVP</span><span><i style="background:var(--violet)"></i>Orbit</span></div></div>
+        <div class="cols" id="cols"></div>
+        <div class="labels" id="labels"></div>
+      </div>
+      <div class="panel tl rv">
+        <h4>How it went</h4>
+        <ul>
+          <li><time>Sep 23</time><span><b>OXIDPVP</b> starts.</span></li>
+          <li><time>Sep 24</time><span>33 updates in one day. Poker, party games, tournaments.</span></li>
+          <li><time>Oct 27</time><span><b>Orbit</b> release day, with a trailer.</span></li>
+          <li><time>Nov 10</time><span>Orbit 2.0, the remaster. Season 2.</span></li>
+          <li><time>Dec 17</time><span><b>Both shut down.</b></span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="bye" id="bye">
+    <div class="bin">
+      <p class="eyebrow rv">One more thing</p>
+      <div class="gg rv">gg.</div>
+      <div class="letter rv">
+        <p>I made OXIDPVP so you could play with your friends anywhere, even on a school Chromebook, and Orbit so you could lose fake coins in style. You showed up, made rooms, ran tournaments and talked trash. That was the whole point.</p>
+        <p>Keeping two sites online every day costs real money, and I couldn't keep paying for it. So they're off. <b>Not forgotten, just off.</b></p>
+      </div>
+      <p class="sig rv">See you around,<br><b>xander</b></p>
+      <div class="cta rv"><a class="b w" href="https://xqnder.xyz">See what I'm making now</a><button class="b" id="copy">Discord: xqnder.xyz</button></div>
+    </div>
+  </section>
 </main>
 
+<footer><span>OXIDPVP · Sep 23 to Dec 17, 2026 · Orbit · Oct 1 to Dec 17, 2026</span><span>Made by xander · <a href="https://xqnder.xyz">xqnder.xyz</a></span></footer>
+
+<div class="toast" id="toast"><span class="ic"></span><div><small id="tt">Room closed</small><b id="tb">Quiz Battle</b></div></div>
+
+<div class="tabs" id="tabs">
+  <a href="#top" class="on">Intro</a><a href="#lobby">Lobby</a><a href="#games">Games</a><a href="#orbit">Orbit</a><a href="#numbers">Numbers</a><a href="#bye">gg</a>
+</div>
+
 <script>
+/* ===== page (works without the 3D) ===== */
 (() => {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const $ = s => document.querySelector(s);
   const sleep = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
-  const GLYPHS = "!<>-_\\/[]{}=+*^?#ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-  const rnd = s => s[Math.random() * s.length | 0];
+  window.OX = window.OX || { scroll: 0, foot: 0, flash: 0, mx: 0, my: 0 };
 
-  /* ---------- sound (made in the browser, off until you turn it on) ---------- */
-  let ac = null, soundOn = false;
+  /* sound */
+  let ac = null, on = false;
   $("#snd").addEventListener("click", async () => {
     if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
-    await ac.resume();
-    soundOn = !soundOn;
-    $("#snd").setAttribute("aria-pressed", soundOn);
-    $("#snd span").textContent = soundOn ? "Sound on" : "Sound";
-    if (soundOn) ping();
+    await ac.resume(); on = !on;
+    $("#snd").setAttribute("aria-pressed", on);
+    $("#snd span").textContent = on ? "Sound on" : "Sound";
+    if (on) { ping(); drone(true); } else drone(false);
   });
-  function tone(f, dur, vol, type = "sine", to) {
-    if (!soundOn) return;
+  function tone(f, d, v, type = "sine", to) {
+    if (!on) return;
     const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
-    o.type = type; o.frequency.setValueAtTime(f, t);
-    if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.0005, t + dur);
-    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + .02);
+    o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(.0005, t + d);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + .02);
   }
-  const ping = () => { tone(880, .12, .05, "sine"); setTimeout(() => tone(1320, .14, .04, "sine"), 70); };
-  const leave = () => tone(520, .25, .05, "triangle", 260);
-  const buzz = () => tone(140, .3, .06, "square", 90);
-  const tick = () => tone(1800 + Math.random() * 400, .03, .02, "square");
-
-  /* ---------- decode text the same way Orbit's intro did ---------- */
-  function decode(el, text, ms = 700) {
-    if (reduce) { el.textContent = el.dataset.text = text; return Promise.resolve(); }
-    return new Promise(done => {
-      const t0 = performance.now();
-      (function frame(now) {
-        const p = Math.min(1, (now - t0) / ms), n = Math.floor(text.length * p);
-        el.textContent = el.dataset.text = text.slice(0, n) + [...text.slice(n)].map(c => c === " " ? " " : rnd(GLYPHS)).join("");
-        if (p < 1) requestAnimationFrame(frame); else { el.textContent = el.dataset.text = text; done(); }
-      })(t0);
-    });
-  }
-
-  /* ---------- intro ---------- */
-  const intro = $("#intro");
-  let gone = false;
-  function close() {
-    if (gone) return; gone = true;
-    intro.classList.add("out");
-    document.body.classList.remove("lock");
-    setTimeout(() => intro.remove(), 900);
-    lobby();
-  }
-  $("#skip").addEventListener("click", e => { e.stopPropagation(); close(); });
-  async function playIntro() {
-    if (reduce) return close();
-    const line = $("#iLine"), big = $("#iBig"), tag = $("#iTag"), save = $("#iSave");
-    const step = async ms => { await sleep(ms); if (gone) throw 0; };
-    try {
-      await step(300);
-      await decode(line, "THIS WAS THE LAST SEASON.");
-      await step(900);
-      line.textContent = "";
-      intro.classList.add("hit"); big.classList.add("ox");
-      await decode(big, "OXIDPVP", 450);
-      await step(250); intro.classList.remove("hit");
-      await decode(tag, "● LIVE NOW", 400);
-      await step(500);
-      tag.classList.add("off"); intro.classList.add("hit", "red");
-      await decode(tag, "● OFFLINE", 350);
-      big.classList.add("dead");
-      await step(700); intro.classList.remove("hit", "red");
-      tag.textContent = ""; tag.classList.remove("off"); big.classList.remove("dead", "ox");
-      intro.classList.add("hit");
-      await decode(big, "ORBIT", 450);
-      await step(250); intro.classList.remove("hit");
-      await decode(tag, "● LIVE NOW", 400);
-      await step(500);
-      tag.classList.add("off"); intro.classList.add("hit", "red");
-      await decode(tag, "● OFFLINE", 350);
-      big.classList.add("dead");
-      await step(500); intro.classList.remove("hit", "red");
-      await decode(save, "thanks for playing. the coins were never real anyway ;)", 900);
-      intro.classList.add("done");
-      intro.addEventListener("click", close);
-      await step(3500);
-      close();
-    } catch { /* skipped */ }
-  }
-  playIntro();
-
-  /* ---------- the hero lobby empties out ---------- */
-  const chat = $("#chat"), typing = $("#typing"), mock = $("#mock");
-  function say(who, text, sys) {
-    const p = document.createElement("p");
-    if (sys) p.className = "sys";
-    p.innerHTML = who ? `<b>${who}</b>${text}` : text;
-    chat.append(p);
-    while (chat.children.length > 6) chat.firstElementChild.remove();
-    sys ? buzz() : ping();
-  }
-  async function typeThen(who, text, ms = 900) {
-    typing.textContent = `${who} is typing…`;
-    await sleep(ms); typing.textContent = ""; say(who, text);
-  }
-  async function leaves(name) {
-    const row = document.querySelector(`.mock-row[data-n="${name}"]`);
-    row.querySelector("em").className = "left"; row.querySelector("em").textContent = "left";
-    leave();
-    await sleep(500); row.classList.add("gone");
-    const left = document.querySelectorAll(".mock-row:not(.gone)").length;
-    $("#pcount").textContent = `Players · ${left} / 8`;
-    if (!left) $("#players").classList.add("none");
-  }
-  async function flipCode(word) {
-    const spans = [...$("#code").children];
-    spans.forEach(s => s.classList.remove("cur"));
-    for (let i = 0; i < spans.length; i++) {
-      const s = spans[i];
-      s.addEventListener("animationend", () => s.classList.remove("flip"), { once: true });
-      s.classList.add("flip"); tick();
-      await sleep(200); s.textContent = word[i] || "";
-      await sleep(260);
+  let dr = null;
+  function drone(start) {      // a low pad under everything
+    if (start && !dr) {
+      const g = ac.createGain(); g.gain.value = 0; g.connect(ac.destination);
+      const f = ac.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 420; f.connect(g);
+      const os = [55, 82.4, 110, 164.8].map((hz, i) => { const o = ac.createOscillator(); o.type = i % 2 ? "triangle" : "sawtooth"; o.frequency.value = hz; o.detune.value = (i - 1.5) * 6; const og = ac.createGain(); og.gain.value = .05; o.connect(og).connect(f); o.start(); return o; });
+      g.gain.linearRampToValueAtTime(.35, ac.currentTime + 2.5);
+      dr = { g, os };
+    } else if (!start && dr) {
+      const d = dr; dr = null;
+      d.g.gain.linearRampToValueAtTime(0, ac.currentTime + .6); d.os.forEach(o => o.stop(ac.currentTime + .7));
     }
-    $("#code").classList.add("gg");
   }
-  let lobbyRan = false;
-  async function lobby() {
-    if (lobbyRan) return; lobbyRan = true;
-    setTimeout(() => $("#was").classList.add("x"), 600);
-    await sleep(1400);
-    say(null, "Server is shutting down. Rooms will close.", true);
-    await sleep(900);
-    await typeThen("Jordan", "wait what", 700);
-    await typeThen("Sam", "nooo i was winning", 1000);
-    await typeThen("Alex", "gg everyone", 900);
-    await sleep(400);
-    await leaves("Alex");
-    await typeThen("Jordan", "gg", 500);
-    await leaves("Jordan");
-    await typeThen("Sam", "gg. this was fun", 900);
-    await leaves("Sam");
-    await sleep(400);
-    await flipCode(["G", "G", "W", "P", "!"]);
-    typing.textContent = "room closed";
-    mock.classList.add("cold");
-    document.querySelector(".hub").style.setProperty("--gx", "50%");
+  const ping = () => { tone(880, .12, .05); setTimeout(() => tone(1320, .14, .04), 70); };
+  const nope = () => tone(160, .32, .07, "square", 90);
+  const leave = () => tone(520, .26, .05, "triangle", 240);
+  window.OXsound = { tone, ping };
+
+  /* cinematic open */
+  async function open() {
+    if (reduce) { document.body.classList.add("open"); document.body.classList.remove("lock"); return; }
+    await sleep(250); $("#credit").classList.add("on");
+    await sleep(1300);
+    document.body.classList.add("open");
+    window.OX.flash = 1;
+    setTimeout(() => document.body.classList.remove("lock"), 1400);
   }
+  open();
 
-  /* ---------- mouse: the lobby window tilts, the pink glow follows ---------- */
-  const hub = document.querySelector(".hub");
-  hub.addEventListener("pointermove", e => {
-    if (reduce || innerWidth < 900) return;
-    const b = hub.getBoundingClientRect(), x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height;
-    mock.style.setProperty("--ry", (-8 + (x - .5) * 14).toFixed(2) + "deg");
-    mock.style.setProperty("--rx", (3 - (y - .5) * 10).toFixed(2) + "deg");
-    hub.style.setProperty("--gx", (x * 100).toFixed(1) + "%");
-    hub.style.setProperty("--gy", (y * 100).toFixed(1) + "%");
-  });
-  hub.addEventListener("pointerleave", () => { mock.style.removeProperty("--ry"); mock.style.removeProperty("--rx"); });
+  /* rotating word */
+  const words = ["room", "round", "rematch", "coin flip", "tournament", "gg"];
+  let wi = 0;
+  setInterval(() => { const w = $("#word"); w.style.opacity = 0; setTimeout(() => { w.textContent = words[++wi % words.length]; w.style.opacity = 1; }, 220); }, 2200);
+  $("#word").style.transition = "opacity .2s";
 
-  document.querySelectorAll(".game-card").forEach(c => {
-    c.addEventListener("pointermove", e => {
-      const b = c.getBoundingClientRect();
-      c.style.setProperty("--mx", (e.clientX - b.left) + "px");
-      c.style.setProperty("--my", (e.clientY - b.top) + "px");
-    });
-    c.addEventListener("pointerenter", () => tone(660 + Math.random() * 220, .08, .025, "triangle"));
+  /* room code bar */
+  const bar = $("#bar"), res = $("#res");
+  function tryCode(v) {
+    v = (v || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 5);
+    bar.classList.remove("no"); void bar.offsetWidth; bar.classList.add("no");
+    nope(); window.OX.flash = .35; window.OX.bad = 1;
+    res.innerHTML = v ? `<b>oxidpvp.net/#${v} is closed.</b> So is every other room.` : "<b>Nothing to join.</b> Every room is closed.";
+  }
+  bar.addEventListener("submit", e => { e.preventDefault(); tryCode($("#code").value); });
+  document.querySelectorAll(".try button").forEach(b => b.addEventListener("click", () => { $("#code").value = b.dataset.c; tryCode(b.dataset.c); }));
+
+  /* floating cards tilt with the mouse */
+  addEventListener("pointermove", e => {
+    const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
+    window.OX.mx = x; window.OX.my = y;
+    if (reduce) return;
+    $("#fl").style.transform = `translateY(-50%) perspective(900px) rotateY(${12 + x * 14}deg) rotateX(${-y * 10}deg) rotate(-3deg)`;
+    $("#fr").style.transform = `translateY(-40%) perspective(900px) rotateY(${-12 + x * 14}deg) rotateX(${-y * 10}deg) rotate(3deg)`;
   });
+  $("#fl").style.transform = "translateY(-50%) perspective(900px) rotateY(12deg) rotate(-3deg)";
+  $("#fr").style.transform = "translateY(-40%) perspective(900px) rotateY(-12deg) rotate(3deg)";
+
+  /* toast that closes rooms */
+  const gnames = [...document.querySelectorAll(".gc h3")].map(h => h.textContent);
+  const toast = $("#toast");
+  async function toasts() {
+    await sleep(4200);
+    while (true) {
+      $("#tb").textContent = gnames[Math.random() * gnames.length | 0] || "Quiz Battle";
+      $("#tt").textContent = ["Room closed", "Last player left", "Server offline"][Math.random() * 3 | 0];
+      toast.classList.add("on");
+      await sleep(3200); toast.classList.remove("on"); await sleep(2600);
+    }
+  }
+  if (!reduce) toasts();
+
+  /* reveal on scroll */
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); if (e.target.id === "dc") chatRun(); if (e.target.id === "chart") chart(); if (e.target.classList.contains("stat")) count(e.target); } }), { threshold: .18 });
+  document.querySelectorAll(".rv").forEach(el => io.observe(el));
+  const gio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const i = [...e.target.parentNode.children].indexOf(e.target); setTimeout(() => e.target.classList.add("in"), (i % 4) * 90); gio.unobserve(e.target); } }), { threshold: .1 });
+  document.querySelectorAll(".gc").forEach(el => { gio.observe(el); el.addEventListener("pointermove", ev => { const b = el.getBoundingClientRect(); el.style.setProperty("--mx", ev.clientX - b.left + "px"); el.style.setProperty("--my", ev.clientY - b.top + "px"); }); el.addEventListener("pointerenter", () => tone(600 + Math.random() * 300, .08, .025, "triangle")); });
   document.querySelectorAll(".chip").forEach(c => c.addEventListener("pointerenter", () => tone(990, .05, .02, "square")));
 
-  /* ---------- the code box still works, sort of ---------- */
-  $("#codeJoin").addEventListener("submit", e => {
-    e.preventDefault();
-    const v = $("#codeIn").value.trim().toUpperCase();
-    const f = $("#codeJoin");
-    f.classList.remove("no"); void f.offsetWidth; f.classList.add("no");
-    buzz();
-    $("#codeErr").innerHTML = v ? `<b>Room ${v.replace(/[^A-Z0-9]/g, "")} is closed.</b> So is every other one.` : "<b>Nothing to join.</b> Every room is closed.";
-  });
+  /* active tab follows the scroll */
+  const ids = ["top", "lobby", "games", "orbit", "numbers", "bye"];
+  function tabs() {
+    const y = innerHeight * .4; let cur = "top";
+    for (const id of ids) { const el = document.getElementById(id); if (el && el.getBoundingClientRect().top < y) cur = id; }
+    document.querySelectorAll("#tabs a, #ntabs a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + cur));
+    window.OX.scroll = Math.min(1.5, scrollY / innerHeight);
+    const f = document.getElementById("bye").getBoundingClientRect();
+    window.OX.foot = Math.max(0, Math.min(1, 1 - f.top / innerHeight));
+  }
+  addEventListener("scroll", tabs, { passive: true }); tabs();
 
-  /* ---------- Orbit's coin, one last flip ---------- */
+  /* the discord-style lobby */
+  const dcb = $("#dcb"), dct = $("#dct");
+  const people = { Jordan: "#db2777", Sam: "#2563eb", Alex: "#7c3aed" };
+  let t0 = 41;
+  function msg(who, text, opts = {}) {
+    const d = document.createElement("div");
+    d.className = "msg" + (opts.sys ? " sys" : "");
+    const c = opts.bot ? "#000" : people[who];
+    const av = opts.bot ? `<span class="av" style="background:#000;border:2px solid var(--pink)"><svg width="18" height="18" viewBox="0 0 64 64"><circle cx="32" cy="32" r="16" fill="none" stroke="#ff6fb5" stroke-width="9"/></svg></span>` : `<span class="av" style="background:${c}">${who[0]}</span>`;
+    d.innerHTML = `${av}<div><div class="who">${who}${opts.bot ? '<span class="app">APP</span>' : ""}<time>Today at 11:${t0++}&nbsp;PM</time></div><p>${text}</p>${opts.emb || ""}</div>`;
+    dcb.append(d); while (dcb.children.length > 7) dcb.firstElementChild.remove();
+    opts.bot ? nope() : ping();
+  }
+  function left(who) { const d = document.createElement("div"); d.className = "leave"; d.innerHTML = `<b>${who}</b> left the room`; dcb.append(d); while (dcb.children.length > 7) dcb.firstElementChild.remove(); leave(); }
+  async function typ(who, ms) { dct.textContent = `${who} is typing…`; await sleep(ms); dct.textContent = ""; }
+  let ran = false;
+  async function chatRun() {
+    if (ran) return; ran = true;
+    msg("Jordan", "ok I'm going to win this one");
+    await sleep(900); msg("Sam", "no chance lol");
+    await sleep(1400);
+    msg("OXIDPVP", "Server is shutting down.", { bot: true, sys: true, emb: `<div class="emb"><b>Rooms are closing</b>OXIDPVP and Orbit are going offline. Thanks for playing.</div>` });
+    await typ("Jordan", 900); msg("Jordan", "wait what");
+    await typ("Sam", 1100); msg("Sam", "nooo i was winning");
+    await typ("Alex", 900); msg("Alex", "gg everyone");
+    await sleep(500); left("Alex");
+    await typ("Jordan", 600); msg("Jordan", "gg");
+    await sleep(400); left("Jordan");
+    await typ("Sam", 1000); msg("Sam", "this was fun. gg");
+    await sleep(500); left("Sam");
+    await sleep(600); $("#dci").textContent = "This room is closed.";
+  }
+
+  /* numbers */
+  function count(el) {
+    const b = el.querySelector("b"), to = +b.dataset.to, s = performance.now();
+    (function f(t) { const k = Math.min(1, (t - s) / 1500); b.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(f); })(s);
+  }
+  const DAYS = [{"l": "Sep 24", "o": 33, "r": 0}, {"l": "Sep 25", "o": 25, "r": 0}, {"l": "Sep 26", "o": 1, "r": 0}, {"l": "Oct 1", "o": 0, "r": 1}, {"l": "Oct 24", "o": 0, "r": 2}, {"l": "Oct 26", "o": 0, "r": 6}, {"l": "Oct 27", "o": 0, "r": 12}, {"l": "Nov 5", "o": 1, "r": 0}, {"l": "Nov 10", "o": 0, "r": 16}, {"l": "Nov 11", "o": 0, "r": 11}, {"l": "Nov 12", "o": 0, "r": 10}];
+  (function build() {
+    const max = Math.max(...DAYS.map(d => d.o + d.r));
+    $("#cols").innerHTML = DAYS.map(d => `<div class="col"><span class="tip">${d.l}: ${d.o + d.r}</span><i class="r" data-h="${d.r / max * 100}"></i><i class="o" data-h="${d.o / max * 100}"></i></div>`).join("");
+    $("#labels").innerHTML = DAYS.map(d => `<span>${d.l}</span>`).join("");
+  })();
+  function chart() { document.querySelectorAll(".col i").forEach((i, n) => setTimeout(() => i.style.height = i.dataset.h + "%", n * 40)); }
+
+  /* coin */
   const lines = ["heads. you lose", "tails. you lose", "balance: 0", "house always wins", "no refunds", "still 0"];
   let flips = 0;
   $("#coin").addEventListener("click", () => {
-    const c = $("#coin");
-    c.classList.remove("spin"); void c.offsetWidth; c.classList.add("spin");
+    const c = $("#coin"); c.classList.remove("spin"); void c.offsetWidth; c.classList.add("spin");
     tone(400, .5, .04, "triangle", 1200);
-    setTimeout(() => { $("#coinNote").textContent = lines[flips++ % lines.length]; if (flips > 2) c.classList.add("dull"); tone(220, .2, .05, "sine"); }, 900);
+    setTimeout(() => { $("#coinn").textContent = lines[flips++ % lines.length]; if (flips > 2) c.classList.add("dull"); tone(220, .2, .05); }, 900);
   });
-
   $("#copy").addEventListener("click", async () => {
     try { await navigator.clipboard.writeText("xqnder.xyz"); } catch {}
-    const b = $("#copy"); b.textContent = "Copied"; ping();
-    setTimeout(() => b.textContent = "Discord: xqnder.xyz", 1300);
+    const b = $("#copy"); b.textContent = "Copied"; ping(); setTimeout(() => b.textContent = "Discord: xqnder.xyz", 1300);
   });
 })();
+</script>
+
+<script>setTimeout(() => { if (!window.OX3D) document.body.classList.add("flat"); }, 7000);</script>
+<script type="module">
+/* ===== the 3D: a glass OXIDPVP mark with Orbit circling it, in front of white lightning ===== */
+import * as THREE from "three";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const OX = window.OX;
+window.OX3D = true;
+const canvas = document.getElementById("stage");
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+  if (!renderer.capabilities.isWebGL2) throw 0;
+} catch { document.body.classList.add("flat"); throw new Error("no webgl2"); }
+
+let DPR = Math.min(devicePixelRatio || 1, innerWidth < 700 ? 1.25 : 1.6);
+renderer.setPixelRatio(DPR);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(32, 1, .1, 100);
+camera.position.set(0, 0, 9);
+const pm = new THREE.PMREMGenerator(renderer);
+scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture;
+
+/* --- outlined type rows, drawn once into a texture the lightning shader scrolls --- */
+await document.fonts.load('800 200px "Funnel Display"').catch(() => {});
+const tc = document.createElement("canvas"); tc.width = 4096; tc.height = 1024;
+const tx = tc.getContext("2d");
+const ROWS = ["OXIDPVP  ·  OFFLINE  ·  ", "ORBIT  ·  CLOSED  ·  ", "THANKS FOR PLAYING  ·  ", "GG  ·  GG  ·  GG  ·  "];
+tx.font = '800 205px "Funnel Display", Arial, sans-serif';
+tx.lineWidth = 3; tx.strokeStyle = "rgba(255,255,255,1)"; tx.textBaseline = "middle";
+ROWS.forEach((r, i) => {
+  const w = tx.measureText(r).width; let x = 0;
+  while (x < tc.width + w) { tx.strokeText(r, x, 128 + i * 256); x += w; }
+});
+const textTex = new THREE.CanvasTexture(tc);
+textTex.wrapS = THREE.RepeatWrapping; textTex.colorSpace = THREE.NoColorSpace; textTex.anisotropy = 8;
+
+/* --- the wall: domain-warped noise cut into thin white veins, plus the type --- */
+const wallMat = new THREE.ShaderMaterial({
+  uniforms: { uT: { value: 0 }, uTex: { value: textTex }, uRes: { value: new THREE.Vector2(1, 1) }, uMouse: { value: new THREE.Vector2() }, uIntro: { value: 0 }, uDim: { value: 1 }, uFlash: { value: 0 }, uBad: { value: 0 } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }`,
+  fragmentShader: `
+    precision highp float;
+    varying vec2 vUv; uniform float uT, uIntro, uDim, uFlash, uBad; uniform vec2 uRes, uMouse; uniform sampler2D uTex;
+    vec2 h2(vec2 p){ p = vec2(dot(p,vec2(127.1,311.7)), dot(p,vec2(269.5,183.3))); return -1.+2.*fract(sin(p)*43758.5453); }
+    float n(vec2 p){ vec2 i=floor(p), f=fract(p); vec2 u=f*f*(3.-2.*f);
+      return mix(mix(dot(h2(i),f), dot(h2(i+vec2(1,0)),f-vec2(1,0)),u.x), mix(dot(h2(i+vec2(0,1)),f-vec2(0,1)), dot(h2(i+vec2(1,1)),f-vec2(1,1)),u.x),u.y); }
+    float fbm(vec2 p){ float v=0., a=.5; mat2 m=mat2(1.6,1.2,-1.2,1.6); for(int i=0;i<4;i++){ v+=a*n(p); p=m*p; a*=.5; } return v; }
+    void main(){
+      vec2 asp = vec2(uRes.x/uRes.y, 1.);
+      vec2 p = (vUv - .5) * asp * 2.6;
+      float t = uT * .045;
+      vec2 q = vec2(fbm(p + vec2(0., t)), fbm(p + vec2(5.2, 1.3) - t));
+      vec2 r = vec2(fbm(p + 3.*q + vec2(1.7, 9.2) + t*1.3), fbm(p + 3.*q + vec2(8.3, 2.8) - t));
+      float f = fbm(p + 2.6*r);
+      float vein = .8 * (1. - smoothstep(0., .018, abs(f)));            // thin lines where the field crosses zero
+      vein += .22 * (1. - smoothstep(0., .06, abs(f)));           // soft halo
+      float pch = smoothstep(.05, .45, fbm(p*.55 + vec2(t*.7, -t*.4)) + .25);
+      vec2 m = (uMouse*.5) * asp * 2.6;
+      float md = length(p - vec2(m.x, -m.y));
+      float lit = pch * (.45 + .8 * smoothstep(1.2, 0., md));
+      lit *= .55 + .45 * smoothstep(.0, .9, length((vUv - vec2(.5, .58)) * vec2(asp.x * .8, 1.6)));
+      vec3 col = vec3(vein * lit);
+      col *= mix(vec3(1.), vec3(1., .45, .5), uBad*.45);
+      /* type rows: five bands that slide in opposite directions */
+      float B = 5.;
+      float band = floor(vUv.y * B);
+      float local = fract(vUv.y * B);
+      float dir = mod(band, 2.) < 1. ? 1. : -1.;
+      float row = mod(band, 4.);
+      vec2 tuv = vec2(vUv.x * asp.x * B / 16. + dir * uT * .006 + band * .37, (row + local) / 4.);
+      float type = texture2D(uTex, tuv).a;
+      col += vec3(type) * .085 * (.6 + .4 * pch);
+      col += vec3(1., .4, .6) * uFlash * .08 * max(0., 1. - length(vUv - .5) * 1.6);
+      gl_FragColor = vec4(col * uIntro * uDim, 1.);
+    }`
+});
+const wall = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), wallMat);
+wall.position.z = -6;
+scene.add(wall);
+
+/* --- glass --- */
+const glass = (tint) => new THREE.MeshPhysicalMaterial({
+  color: 0xffffff, metalness: 0, roughness: .06, transmission: 1, thickness: 1.1, ior: 1.5,
+  attenuationColor: new THREE.Color(tint), attenuationDistance: 1.6, clearcoat: 1, clearcoatRoughness: .04,
+  specularIntensity: 1, envMapIntensity: 1.4, dispersion: 4, iridescence: .25
+});
+function roundRect(w, h, r) {
+  const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
+  s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
+  s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
+  s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s;
+}
+const frameShape = roundRect(2.7, 2.7, .62);
+frameShape.holes.push(roundRect(2.28, 2.28, .44));
+const frameGeo = new THREE.ExtrudeGeometry(frameShape, { depth: .32, bevelEnabled: true, bevelThickness: .08, bevelSize: .06, bevelSegments: 6, curveSegments: 32 });
+frameGeo.center();
+const oxMat = glass(0xff2e93);
+const mark = new THREE.Group();
+mark.add(new THREE.Mesh(frameGeo, oxMat));
+mark.add(new THREE.Mesh(new THREE.TorusGeometry(.6, .2, 48, 160), oxMat));
+scene.add(mark);
+
+const orbMat = glass(0x8b5cf6);
+const planet = new THREE.Group();
+planet.add(new THREE.Mesh(new THREE.SphereGeometry(.3, 64, 48), orbMat));
+const ringMesh = new THREE.Mesh(new THREE.TorusGeometry(.52, .035, 24, 120), orbMat);
+ringMesh.rotation.x = Math.PI / 2.3; planet.add(ringMesh);
+planet.rotation.z = -.4;
+scene.add(planet);
+
+const key = new THREE.PointLight(0xff6fb5, 18, 20); key.position.set(3, 2, 4); scene.add(key);
+const rim = new THREE.PointLight(0x8b5cf6, 14, 20); rim.position.set(-4, -2, 2); scene.add(rim);
+
+/* --- post --- */
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), .9, .55, .2);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+function size() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false); composer.setSize(w, h);
+  camera.aspect = w / h;
+  camera.position.z = w < 700 ? 12.5 : 9;
+  camera.updateProjectionMatrix();
+  const d = camera.position.z - wall.position.z, vh = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * d;
+  wall.scale.set(vh * camera.aspect * 1.08, vh * 1.08, 1);
+  wallMat.uniforms.uRes.value.set(w, h);
+}
+addEventListener("resize", size); size();
+
+/* --- loop --- */
+const clock = new THREE.Clock();
+let intro = 0, spin = 0, mx = 0, my = 0, offline = 0, flash = 0, bad = 0, mt = new THREE.Vector2();
+const pink = new THREE.Color(0xff2e93), red = new THREE.Color(0xff2440), vio = new THREE.Color(0x8b5cf6), grey = new THREE.Color(0x6b6b7a);
+let opened = false, slow = 0;
+function frame() {
+  const dt = Math.min(.05, clock.getDelta()), t = clock.elapsedTime;
+  if (document.body.classList.contains("open") && !opened) { opened = true; }
+  intro += ((opened ? 1 : 0) - intro) * (1 - Math.exp(-dt * 1.4));
+  mx += (OX.mx - mx) * .05; my += (OX.my - my) * .05;
+  if (OX.flash) { flash = Math.max(flash, OX.flash); OX.flash = 0; }
+  if (OX.bad) { bad = 1; OX.bad = 0; }
+  flash *= Math.exp(-dt * 3); bad *= Math.exp(-dt * 1.5);
+  if (opened && t > 4.5) offline = Math.min(1, offline + dt * .25);
+
+  const s = OX.scroll, f = OX.foot;
+  // hero: big in the middle. scrolling: it lifts away. last section: it comes back on the right
+  const heroY = s * 3.4, footX = innerWidth < 700 ? 0 : 2.4;
+  const tY = heroY * (1 - f) + (innerWidth < 700 ? 1.6 : 0) * f;
+  const tX = footX * f;
+  const sc = THREE.MathUtils.lerp(Math.max(.001, intro) * (1 - Math.min(1, s) * .35), .78, f);
+  mark.position.set(tX, tY, 0);
+  spin += dt * (.22 + flash * 2.5);
+  mark.rotation.set(-my * .5 + Math.sin(t * .4) * .08, spin + mx * .9, Math.sin(t * .3) * .05);
+  mark.scale.setScalar(sc * (1 + flash * .06));
+
+  const a = t * .55;
+  planet.position.set(tX + Math.cos(a) * 2.35 * sc, tY + Math.sin(a) * .7 * sc + .2, Math.sin(a) * 1.6);
+  planet.scale.setScalar(sc * 1.1);
+  planet.children[0].rotation.y += dt * .6;
+
+  oxMat.attenuationColor.copy(pink).lerp(red, offline);
+  orbMat.attenuationColor.copy(vio).lerp(grey, offline * .7);
+  key.color.copy(pink).lerp(red, offline);
+
+  mt.set(mx * 2, my * 2);
+  const u = wallMat.uniforms;
+  u.uT.value = reduce ? 20 : t; u.uMouse.value.copy(mt); u.uIntro.value = intro;
+  u.uDim.value = THREE.MathUtils.lerp(1, .38, Math.min(1, s)) * (1 - f * .1);
+  u.uFlash.value = flash; u.uBad.value = bad;
+  bloom.strength = .6 + flash * .9;
+
+  composer.render();
+  slow = slow * .95 + (dt > .034 ? 1 : 0) * .05;
+  if (slow > .6 && DPR > .7) { DPR = Math.max(.7, DPR - .25); renderer.setPixelRatio(DPR); size(); slow = 0; }
+  if (!reduce) requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+if (reduce) { addEventListener("scroll", () => requestAnimationFrame(frame), { passive: true }); }
 </script>
 </body>
 </html>
